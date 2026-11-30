@@ -31,7 +31,7 @@ Additionally, a weighted selection index is proposed to integrate multiple trait
 
 # Read the data and select traits
 
-The `cassava` data is a data frame with 1,000 observations and 27 variables, which are described in the data documentation with `?cassava`. This vignette will require the packages PlackettLuce [@Turner2020], ClimMobTools [@ClimMobTools], ggplot2 [@ggplot2], and patchwork [@patchwork].
+The `cassava` data is a data frame with 1,000 observations and 31 variables, which are described in the data documentation with `?cassava`. This vignette will require the packages PlackettLuce [@Turner2020], ClimMobTools [@ClimMobTools], ggplot2 [@ggplot2], and patchwork [@patchwork].
 
 ``` {r starting, message = FALSE, eval = TRUE, echo = TRUE}
 library("gosset")

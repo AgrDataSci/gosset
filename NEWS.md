@@ -1,3 +1,20 @@
+gosset (development version)
+=========================
+
+### DATA
+
+* `cassava` gains four survey variables from the replication data of 
+  Olaosebikan et al. (2023), `latitude`, `longitude`, `marital_status` 
+  and `occupation`. They come after the 27 existing columns, which are 
+  unchanged, so code that selects columns by name or by position runs 
+  without edits. Suggested by Lily Clements (IDEMS International).
+* The coordinates give the place of testing. The replication data held 
+  latitude and longitude swapped for Cameroon, which is corrected here.
+* `occupation` groups the answers into six classes. Nigeria recorded 
+  free text and Cameroon closed classes, so both follow the classes of 
+  the Cameroon survey plus "Student". `marital_status` was recorded in 
+  Nigeria only. The steps are in `dev/cassava-add-survey-columns.R`.
+
 gosset 2.0.0 (2026-11-23)
 =========================
 

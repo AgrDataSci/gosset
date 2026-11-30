@@ -12,8 +12,17 @@
 #' odour, taste, firmness and stretchability. Traits in common are: colour,
 #' taste and stretchability.
 #' 
+#' The survey variables \code{latitude}, \code{longitude}, 
+#' \code{marital_status} and \code{occupation} come from the replication 
+#' data of the study. The coordinates give the place of testing and are 
+#' shared by all participants tested there. Latitude and longitude were 
+#' swapped for Cameroon in the replication data, which is corrected here. 
+#' In Nigeria the prefix of \code{id} is a label from data collection and 
+#' does not match the state where the coordinates fall, so use the 
+#' coordinates to locate participants.
+#' 
 #' @keywords dataset
-#' @format A data frame with 1000 records and 27 variables
+#' @format A data frame with 1000 records and 31 variables
 #' \describe{
 #'     \item{\code{id}}{The tricot package id.}
 #'     \item{\code{option_a}}{The name of genotype A in the comparison.}
@@ -60,6 +69,16 @@
 #'     sample as "best".}
 #'     \item{\code{reason_dislike}}{Open question for the reason why the participant ranked the worst 
 #'     sample as "worst".}
+#'     \item{\code{latitude}}{Latitude of the place where the participant 
+#'     tested the samples, in decimal degrees.}
+#'     \item{\code{longitude}}{Longitude of the place where the participant 
+#'     tested the samples, in decimal degrees.}
+#'     \item{\code{marital_status}}{The participant marital status ("Married",
+#'     "Single" or "Widow(er)"). Recorded in Nigeria only.}
+#'     \item{\code{occupation}}{The participant occupation in six classes 
+#'     ("Farming", "Self-employed off farm", "Salaried employment", "Student",
+#'     "Housewife" or "Other"). "Farming" includes participants who farm 
+#'     alongside another activity.}
 #' }
 #' @source
 #' Olaosebikan, et. al. (2023). 
