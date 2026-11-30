@@ -115,10 +115,33 @@ ggplot(rel_shared, aes(x = reliability, y = market)) +
        y = "")
 
 ## ----shared-text, include=FALSE-----------------------------------------------
-best_shared = sapply(markets, function(m) {
+# a genotype beats the check when its bar stays above 0.5
+shared_txt = sapply(markets, function(m) {
   x = rel_shared[rel_shared$market == m, ]
-  as.character(x$item[which.max(x$reliability)])
+  above = as.character(x$item[x$reliability - x$reliabilitySE > 0.5])
+  if (length(above) == 0) {
+    return(paste0("In ", m, ", no shared genotype beats Obasanjo-2."))
+  }
+  paste0("In ", m, ", ", paste(above, collapse = " and "), 
+         ifelse(length(above) == 1, " beats", " beat"), " Obasanjo-2.")
 })
+
+# genotypes preferred over the check in one market and not in the other
+side = tapply(rel_shared$reliability > 0.5, 
+              list(as.character(rel_shared$item), rel_shared$market), 
+              identity)
+
+flip = rownames(side)[side[, "Nigeria"] != side[, "Cameroon"]]
+
+if (length(flip) > 0) {
+  flip_txt = paste0("The markets disagree on ", paste(flip, collapse = " and "), 
+                    ", preferred over the check in one market and not in the other. ",
+                    "A breeding programme serving both markets needs separate ",
+                    "product profiles, or separate recommendations, for each.")
+} else {
+  flip_txt = paste0("The shared genotypes stand on the same side of the check in ",
+                    "both markets, so the two markets agree on these genotypes.")
+}
 
 ## ----kendall, message = FALSE, eval = TRUE, echo = TRUE-----------------------
 kendall = lapply(markets, function(m) {
