@@ -33,7 +33,6 @@
 #'                 split = rep(c("Group1", "Group2", "Group3"), length.out = nrow(breadwheat)), 
 #'                 n.permutations = 100)
 #'                 
-#' @importFrom parallel mclapply detectCores
 #' @rdname kendallTau
 #' @export
 kendallTau_permute = function(x, y, split, n.permutations = 500) {
@@ -89,10 +88,8 @@ kendallTau_permute = function(x, y, split, n.permutations = 500) {
     list(observed_diff = observed_diff, p_value = p_value)
   }
   
-  # Parallelize permutation computation
-  results_list = parallel::mclapply(group_pairs, 
-                                    compute_permuted_diff, 
-                                    mc.cores = parallel::detectCores() - 1)
+  # Permutation test for each pair of groups
+  results_list = lapply(group_pairs, compute_permuted_diff)
   
   # Combine results into a data frame
   results = do.call(rbind, lapply(seq_along(group_pairs), function(i) {

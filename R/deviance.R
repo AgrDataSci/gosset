@@ -1,5 +1,4 @@
 #' @method anova PlackettLuce
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom stats anova pchisq
 #' @rdname likelihood_ratio
 #' @export
@@ -33,7 +32,6 @@ anova.PlackettLuce = function(object, ...) {
 
 
 #' @method AIC bttree
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom stats AIC coef formula logLik model.response model.weights
 #' @importFrom partykit nodeids predict.modelparty
 #' @importFrom psychotools btmodel estfun.btmodel itempar

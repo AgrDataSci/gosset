@@ -72,7 +72,6 @@
 #' # plot only one model as bar 
 #' worth_bar(mod1)
 #' 
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom ggplot2 ggplot aes geom_tile scale_fill_distiller 
 #'  theme_bw theme element_text element_blank labs 
 #'  theme_minimal geom_bar scale_fill_manual

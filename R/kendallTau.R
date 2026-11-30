@@ -94,7 +94,6 @@
 #' quantile(boot, c(0.025, 0.5, 0.975))
 #' 
 #' @seealso \code{\link[stats]{cor}}
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom stats cor
 #' @importFrom PlackettLuce as.grouped_rankings
 #' @export

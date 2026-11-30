@@ -28,8 +28,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Depends: 
-    R (>= 3.5.0), 
-    methods
+    R (>= 3.5.0)
 Imports: 
     ggplot2 (>= 3.4.0),
     partykit,
@@ -38,8 +37,7 @@ Imports:
     qvcalc,
     stats, 
     utils,
-    patchwork,
-    parallel
+    patchwork
 Suggests:
     BradleyTerry2,
     ggrepel,
