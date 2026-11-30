@@ -1,17 +1,10 @@
 <!-- Before submitting, confirm the win-builder, local and revdepcheck results below and edit them if they differ. -->
 
-## Resubmission
+## Patch release
 
-This release, 2.0.0, fixes the check ERRORs for 1.5.1 on
-r-devel-linux (debian and fedora, clang and gcc) and r-release-linux.
-Rebuilding vignette 1 failed with "`mapping` must be created by `aes()`".
-The error came from the dependency ggparty, which fails its own checks 
-under current ggplot2. gosset no longer depends on ggparty and draws 
-tree plots with ggplot2 and partykit.
-
-The release also removes DescTools, tidyr and lifecycle from Imports,
-moves BradleyTerry2 and ggrepel to Suggests, and corrects several 
-statistical functions. NEWS.md lists every change.
+This release, 2.0.1, updates the example dataset `cassava`. It adds 
+four survey variables, corrects the state prefixes of the Nigerian 
+records and documents the data source and licence. No function changes.
 
 ## Test environments
 

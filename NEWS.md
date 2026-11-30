@@ -1,3 +1,27 @@
+gosset 2.0.1 (2026-11-30)
+=========================
+
+### DATA
+
+* `cassava` gains four survey variables, `latitude`, `longitude`, 
+  `marital_status` and `occupation`. They come after the 27 existing 
+  columns, so code that selects columns by name or by position runs 
+  without edits. Suggested by Lily Clements (IDEMS International).
+* The Nigerian `id` prefixes were swapped at data collection. Records 
+  starting with "Osun" were tested in Benue State and those starting 
+  with "Benue" in Osun State. The prefixes now give the state of 
+  testing, and the package numbers are unchanged. Code that splits the 
+  data by the `id` prefix gives the other state from this version on.
+* `cassava` now comes from the tricot data publication 
+  (doi:10.5281/zenodo.17112491) and is dedicated to the public domain 
+  under CC0 1.0. Coordinates are rounded to two decimals, as published 
+  there, to protect participants.
+* `occupation` groups the answers into six classes. Nigeria recorded 
+  free text and Cameroon closed classes, so both follow the classes of 
+  the Cameroon survey plus "Student". `marital_status` was recorded in 
+  Nigeria only. Both come from the replication data of Olaosebikan et 
+  al. (2023). The steps are in `dev/cassava-add-survey-columns.R`.
+
 gosset 2.0.0 (2026-11-23)
 =========================
 

@@ -12,10 +12,21 @@
 #' odour, taste, firmness and stretchability. Traits in common are: colour,
 #' taste and stretchability.
 #' 
+#' The survey variables \code{latitude}, \code{longitude}, 
+#' \code{marital_status} and \code{occupation} were added in 2.0.1. 
+#' Coordinates come from the tricot data publication, which rounds them to 
+#' two decimals (about 1.1 km) to protect participants. They give the place 
+#' of testing and are shared by all participants tested there. Marital 
+#' status and occupation come from the replication data of the study.
+#' 
+#' The data are dedicated to the public domain under CC0 1.0, as in the 
+#' tricot data publication. Please cite the data publication and the study.
+#' 
 #' @keywords dataset
-#' @format A data frame with 1000 records and 27 variables
+#' @format A data frame with 1000 records and 31 variables
 #' \describe{
-#'     \item{\code{id}}{The tricot package id.}
+#'     \item{\code{id}}{The tricot package id. In Nigeria the prefix gives the 
+#'     state of testing ("Osun" or "Benue").}
 #'     \item{\code{option_a}}{The name of genotype A in the comparison.}
 #'     \item{\code{option_b}}{The name of genotype B in the comparison.}
 #'     \item{\code{option_c}}{The name of genotype C in the comparison.}
@@ -60,9 +71,26 @@
 #'     sample as "best".}
 #'     \item{\code{reason_dislike}}{Open question for the reason why the participant ranked the worst 
 #'     sample as "worst".}
+#'     \item{\code{latitude}}{Latitude of the place where the participant 
+#'     tested the samples, in decimal degrees.}
+#'     \item{\code{longitude}}{Longitude of the place where the participant 
+#'     tested the samples, in decimal degrees.}
+#'     \item{\code{marital_status}}{The participant marital status ("Married",
+#'     "Single" or "Widow(er)"). Recorded in Nigeria only.}
+#'     \item{\code{occupation}}{The participant occupation in six classes 
+#'     ("Farming", "Self-employed off farm", "Salaried employment", "Student",
+#'     "Housewife" or "Other"). "Farming" includes participants who farm 
+#'     alongside another activity.}
 #' }
 #' @source
-#' Olaosebikan, et. al. (2023). 
-#' Journal of the Science of Food and Agriculture.
-#' \doi{https://doi.org/10.1002/jsfa.12867}
+#' de Sousa, K., Laporte, M.-A., et al. (2025). Global multi-crop 
+#' agricultural trial data supported by citizen science [Dataset]. Zenodo.
+#' \doi{10.5281/zenodo.17112491}. Trials 8689c5ca397v (Cameroon), 
+#' 1a0d475458cv (Osun State) and 5bb32037a69v (Benue State).
+#' 
+#' Olaosebikan, O., et al. (2023). Drivers of consumer acceptability of 
+#' cassava gari-eba food products across cultural and environmental settings 
+#' using the triadic comparison of technologies approach (tricot). 
+#' Journal of the Science of Food and Agriculture. 
+#' \doi{10.1002/jsfa.12867}
 "cassava"
