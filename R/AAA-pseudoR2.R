@@ -40,7 +40,6 @@
 #'
 #' pseudoR2(mod)
 #'
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom PlackettLuce PlackettLuce as.grouped_rankings
 #' @importFrom stats deviance formula na.omit predict update
 #' @export

@@ -94,7 +94,6 @@
 #' @importFrom psychotools itempar
 #' @importFrom qvcalc qvcalc.itempar
 #' @importFrom stats rexp
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @export
 regret = function(object, ..., bootstrap = TRUE, normalize = TRUE) {
   

@@ -22,7 +22,6 @@
 #' @references 
 #' Bland, M. J., and Altman, D. G. (1986).
 #'  Lancet (8476):307-10.
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom ggplot2 geom_hline geom_point
 #' @importFrom stats coefficients sd
 #' @export

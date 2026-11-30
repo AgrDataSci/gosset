@@ -1,6 +1,17 @@
 gosset 2.0.1 (2026-11-30)
 =========================
 
+### BUG FIXES
+
+* `kendallTau_permute()` runs in a single process. It used 
+  `parallel::mclapply()` with all but one core, which fails on Windows 
+  and on single-core machines. Results are unchanged.
+
+### INTERNAL
+
+* Removes parallel from Imports. Drops unused imports from methods, 
+  `PlackettLuce::freq()` and `partykit::partynode()`.
+
 ### DATA
 
 * `cassava` gains four survey variables, `latitude`, `longitude`, 

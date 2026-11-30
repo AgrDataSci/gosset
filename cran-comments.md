@@ -4,7 +4,10 @@
 
 This release, 2.0.1, updates the example dataset `cassava`. It adds 
 four survey variables, corrects the state prefixes of the Nigerian 
-records and documents the data source and licence. No function changes.
+records and documents the data source and licence.
+
+`kendallTau_permute()` no longer uses `parallel::mclapply()` with all 
+but one core, which failed on Windows. parallel is removed from Imports.
 
 ## Test environments
 

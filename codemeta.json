@@ -267,11 +267,6 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=patchwork"
     },
-    "11": {
-      "@type": "SoftwareApplication",
-      "identifier": "parallel",
-      "name": "parallel"
-    },
     "SystemRequirements": null
   },
   "fileSize": "3337.554KB",

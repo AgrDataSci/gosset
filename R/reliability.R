@@ -57,7 +57,6 @@
 #' reliability(tree, ref = "Local")
 #' 
 #' }
-#' @importFrom methods addNextMethod asMethodDefinition assignClassDef
 #' @importFrom qvcalc qvcalc
 #' @importFrom stats update pnorm
 #' @export

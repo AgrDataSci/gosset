@@ -38,8 +38,7 @@ Imports:
     qvcalc,
     stats, 
     utils,
-    patchwork,
-    parallel
+    patchwork
 Suggests:
     BradleyTerry2,
     ggrepel,

@@ -63,7 +63,6 @@
 #' }
 #' 
 #' @importFrom stats update
-#' @importFrom PlackettLuce freq
 #' @importFrom partykit nodeids
 #' @importFrom psychotools itempar
 #' @importFrom qvcalc qvcalc
@@ -71,7 +70,6 @@
 #' @importFrom ggplot2 ggplot aes geom_vline geom_point geom_errorbar scale_x_continuous 
 #' theme_bw labs theme element_text element_blank element_rect element_line facet_grid
 #' @import patchwork
-#' @import methods
 #' @rdname node_labels
 #' @method plot pltree
 #' @export
@@ -123,7 +121,6 @@ plot.pltree = function(x,
   
 }
 
-#' @import methods
 #' @rdname node_labels
 #' @method plot PlackettLuce
 #' @export
@@ -448,7 +445,7 @@ build_tree_nodes = function(x,
 
 
 #' @importFrom stats model.frame reorder
-#' @importFrom partykit nodeids data_party node_party breaks_split partynode
+#' @importFrom partykit nodeids data_party node_party breaks_split
 #'  kids_node id_node split_node varid_split index_split right_split
 #' @rdname node_labels
 #' @export
