@@ -24,22 +24,28 @@ test_that("cassava has the four survey variables after the original ones", {
   expect_type(cassava$occupation, "character")
 })
 
-test_that("coordinates fall inside the country of each record", {
+test_that("coordinates fall inside the country and state of each record", {
   expect_false(anyNA(cassava$latitude))
   expect_false(anyNA(cassava$longitude))
-
+  
+  # coordinates are rounded to two decimals, as in the tricot data publication
+  expect_equal(cassava$latitude, round(cassava$latitude, 2))
+  expect_equal(cassava$longitude, round(cassava$longitude, 2))
+  
   cam = cassava$country == "Cameroon"
-
-  # Cameroon spans about 1.6 to 13.1 N and 8.4 to 16.2 E
-  expect_true(all(cassava$latitude[cam] > 1.6 & cassava$latitude[cam] < 13.1))
-  expect_true(all(cassava$longitude[cam] > 8.4 & cassava$longitude[cam] < 16.2))
-
-  # the trial took place in the Littoral zone, south of 6 N
-  expect_true(all(cassava$latitude[cam] < 6))
-
-  # Nigeria spans about 4.2 to 13.9 N and 2.6 to 14.7 E
-  expect_true(all(cassava$latitude[!cam] > 4.2 & cassava$latitude[!cam] < 13.9))
-  expect_true(all(cassava$longitude[!cam] > 2.6 & cassava$longitude[!cam] < 14.7))
+  
+  # the Cameroon trial took place in the Littoral zone
+  expect_true(all(cassava$latitude[cam] > 3.5 & cassava$latitude[cam] < 5.2))
+  expect_true(all(cassava$longitude[cam] > 9.3 & cassava$longitude[cam] < 10.6))
+  
+  # the id prefix gives the Nigerian state of testing
+  # Osun State lies west of 6 E and Benue State east of 7.5 E
+  osun = grepl("^Osun-", cassava$id)
+  benue = grepl("^Benue-", cassava$id)
+  expect_equal(sum(osun), 300L)
+  expect_equal(sum(benue), 300L)
+  expect_true(all(cassava$longitude[osun] < 6))
+  expect_true(all(cassava$longitude[benue] > 7.5))
 })
 
 test_that("marital status and occupation hold the documented classes", {
