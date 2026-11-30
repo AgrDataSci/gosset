@@ -38,7 +38,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">gosset</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.1</span>
       </span>
     </div>
 
@@ -58,7 +58,7 @@
       <a href="../articles/vignette-1-trait-prioritization-and-crop-performance.html">Integrating farmer-generated data and agro-climatic data for crop variety selection</a>
     </li>
     <li>
-      <a href="../articles/vignette-2-gari-eba-consumer-testing.html">Consumer preference of cassava gari-eba</a>
+      <a href="../articles/vignette-2-gari-eba-consumer-testing.html">Which cassava clones to advance for the gari-eba market?</a>
     </li>
   </ul>
 </li>
@@ -279,6 +279,10 @@ enables us to continue analyzing the trial data using other functions
 available in the gosset package.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">R</span>, <span class="va">PlackettLuce</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="https://hturner.github.io/PlackettLuce/reference/PlackettLuce.html" class="external-link">PlackettLuce()</a></code> adds pseudo-rankings by default
+(<code>npseudo = 0.5</code>). They connect all varieties in the
+comparison network and shrink the estimates slightly towards each other,
+which is worth reporting with the results.</p>
 <p>The <code><a href="../reference/worth_map.html">worth_map()</a></code> function provides a visual tool to
 assess and compare variety performance across different traits. The
 values represented in a worth map are <em>log-worth</em> estimates. From
@@ -316,7 +320,7 @@ process may take several minutes to complete.</p>
 <span><span class="va">chirps</span> <span class="op">=</span> <span class="fu"><a href="https://docs.ropensci.org/chirps/reference/get_chirps.html" class="external-link">get_chirps</a></span><span class="op">(</span><span class="va">covar</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longitude"</span>,<span class="st">"latitude"</span><span class="op">)</span><span class="op">]</span>, </span>
 <span>                     dates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">dates</span><span class="op">)</span>,</span>
 <span>                     as.matrix <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>                     server <span class="op">=</span> <span class="st">"ClimateSERV"</span><span class="op">)</span></span></code></pre></div>
+<span>                     server <span class="op">=</span> <span class="st">"CHC"</span><span class="op">)</span></span></code></pre></div>
 <p>We compute the rainfall indices for the period from the planting date
 to the first 45 days of plant growth using the <code><a href="https://agrdatasci.github.io/climatrends/reference/rainfall.html" class="external-link">rainfall()</a></code>
 function from the climatrends package <span class="citation">[13]</span>.</p>
@@ -417,21 +421,43 @@ simplicity, we present only the varieties with a reliability score
 <span><span class="co">## 11:     3   Amadeus 77      0.5000        0.0582 0.1041</span></span>
 <span><span class="co">## 18:     3   ALS 0532-6      0.6297        0.0559 0.1769</span></span>
 <span><span class="co">## 20:     3 SX 14825-7-1      0.5651        0.0528 0.1352</span></span></code></pre>
-<p>The results show that three varieties marginally outperform Amadeus
-77 under drier growing conditions (Rtotal
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>≤</mo><annotation encoding="application/x-tex">\leq</annotation></semantics></math>
-193.82 mm), while two varieties demonstrate superior yield performance
-under higher rainfall conditions (Rtotal
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>&gt;</mo><annotation encoding="application/x-tex">&gt;</annotation></semantics></math>
-193.82 mm) compared to the reference. This approach is valuable for
-identifying superior varieties tailored to different target population
-of environments.</p>
-<p>For instance, the variety ALS 0532-6 exhibits weak performance in the
-overall yield ranking but outperforms all others in the subgroup with
-higher rainfall conditions. Combining rankings with socio-economic
-covariates could further enhance the identification of superior
-varieties for specific market segments, as proposed by Voss et
-al. (2024) <span class="citation">[15]</span></p>
+<p>In this tree, 3 varieties outperform Amadeus 77 where Rtotal &lt;=
+193.815301895142, and 2 varieties outperform Amadeus 77 where Rtotal
+&gt; 193.815301895142. This approach helps identify superior varieties
+for different target populations of environments.</p>
+<p>For instance, ALS 0532-6 ranks 9 of 10 varieties for yield across all
+farms, but it is the best variety where Rtotal &gt; 193.815301895142.
+Combining rankings with socio-economic covariates could further enhance
+the identification of superior varieties for specific market segments,
+as proposed by Voss et al. (2024) <span class="citation">[15]</span>.</p>
+</div>
+<div class="section level2">
+<h2 id="risk-across-environments">Risk across environments<a class="anchor" aria-label="anchor" href="#risk-across-environments"></a>
+</h2>
+<p>A variety recommended for a region must perform well across the
+conditions farmers may face. The function <code><a href="../reference/regret.html">regret()</a></code>
+computes, for each variety, the loss of worth compared with the best
+variety in each node of the tree, weighting the nodes by their number of
+farms <span class="citation">[16,17]</span>. A low regret means a
+variety rarely falls far behind the best choice, whatever the
+rainfall.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1206</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">reg</span> <span class="op">=</span> <span class="fu"><a href="../reference/regret.html">regret</a></span><span class="op">(</span><span class="va">tree</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">reg</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">##              items  worth worst_regret regret worthSE regretSE</span></span>
+<span><span class="co">##              &lt;chr&gt;  &lt;dbl&gt;        &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">## 1:    SX 14825-7-1 0.1259       0.0501 0.0192  0.0056   0.0007</span></span>
+<span><span class="co">## 2:      Amadeus 77 0.1105       0.0883 0.0620  0.0040   0.0022</span></span>
+<span><span class="co">## 3: INTA Centro Sur 0.1032       0.0936 0.0754  0.0023   0.0024</span></span>
+<span><span class="co">## 4:     BRT 103-182 0.1141       0.1003 0.0770  0.0121   0.0029</span></span>
+<span><span class="co">## 5:      SJC 730-79 0.0937       0.0933 0.0924  0.0034   0.0021</span></span></code></pre>
+<p>The variety with the lowest regret is SX 14825-7-1, the safest choice
+across the rainfall conditions in this trial. Breeders can set this
+conservative criterion next to the best variety in each node, depending
+on how much risk farmers in the target region can take.</p>
 </div>
 <div class="section level2">
 <h2 id="going-beyond-yield">Going beyond yield<a class="anchor" aria-label="anchor" href="#going-beyond-yield"></a>
@@ -441,11 +467,11 @@ varieties involves using “overall appreciation,” as this trait is
 expected to capture the performance of a variety not only for yield but
 also for all other traits prioritized by farmers. To support this
 hypothesis, we use the <code><a href="../reference/compare.html">compare()</a></code> function, which applies
-the method proposed by Bland and Altman (1986) <span class="citation">[16]</span> to assess the agreement between two
+the method proposed by Bland and Altman (1986) <span class="citation">[18]</span> to assess the agreement between two
 different measures. Here, we compare overall appreciation and yield. If
 both measures completely agree, all the varieties should be centered at
 0 on the Y-axis.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Overall</span> <span class="op">=</span> <span class="fu"><a href="https://hturner.github.io/PlackettLuce/reference/PlackettLuce.html" class="external-link">PlackettLuce</a></span><span class="op">(</span><span class="va">R</span><span class="op">[[</span><span class="va">baseline</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">Yield</span> <span class="op">=</span> <span class="fu"><a href="https://hturner.github.io/PlackettLuce/reference/PlackettLuce.html" class="external-link">PlackettLuce</a></span><span class="op">(</span><span class="va">R</span><span class="op">[[</span><span class="va">yield</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
@@ -454,12 +480,10 @@ both measures completely agree, all the varieties should be centered at
 <span>       y <span class="op">=</span> <span class="st">"Difference (Overall appreciation - Yield)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="vignette-1-trait-prioritization-and-crop-performance_files/figure-html/compare-1.png" width="50%"></p>
 <p>The chart reveals no complete agreement between overall appreciation
-and yield. For instance, variety SX 14825-7-1 exhibits superior
-performance for overall appreciation compared to yield. By examining the
-<em>log-worth</em> estimates in the worth map, we can argue that the
-superior performance of this variety is likely influenced by traits such
-as taste, marketability, and disease resistance. However, these aspects
-were not captured when assessing yield alone.</p>
+and yield. For instance, ALS 0532-6 has the largest gain from yield to
+overall appreciation. The worth map shows which other traits are likely
+to explain that gain. These aspects are not captured when assessing
+yield alone.</p>
 </div>
 <div class="section level2">
 <h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
@@ -485,13 +509,13 @@ appreciation” as a comprehensive indicator of variety performance.
 Comparing this measure with yield alone demonstrated the limitations of
 focusing exclusively on yield, as traits such as taste and marketability
 can significantly enhance variety appeal.</p>
-<p>Finally, the reliability analysis and tree-based exploration of
-rainfall effects provide insights for breeding programs and product
-development. These tools enable researchers and practitioners to
-identify superior varieties tailored to specific target population of
-environments and market needs. By combining statistical rigor with
-participatory approaches, this workflow supports more effective and
-farmer-centric decision-making in crop improvement.</p>
+<p>Finally, the reliability analysis, the tree-based exploration of
+rainfall effects and the regret analysis provide insights for breeding
+programs and product development. These tools enable researchers and
+practitioners to identify superior varieties tailored to specific target
+population of environments and market needs. By combining statistical
+rigor with participatory approaches, this workflow supports more
+effective and farmer-centric decision-making in crop improvement.</p>
 <p>This vignette illustrates how decentralized data, participatory
 methods, and advanced statistical models can work together to enhance
 breeding and selection strategies for common bean and other crops.</p>
@@ -611,8 +635,20 @@ Diarra, D. dit Y.; Dolo, A.; et al. Citizen Science Informs
 Demand-Driven Breeding of Opportunity Crops. <strong>2024</strong>,
 doi:<a href="https://doi.org/10.1101/2024.07.31.605211" class="external-link">10.1101/2024.07.31.605211</a>.</div>
 </div>
-<div id="ref-MartinBland1986" class="csl-entry">
+<div id="ref-Loomes_1982" class="csl-entry">
 <div class="csl-left-margin">16. </div>
+<div class="csl-right-inline">Loomes, G.; Sugden, R. <span class="nocase">Regret Theory: An Alternative Theory of Rational Choice
+Under Uncertainty</span>. <em>The Economic Journal</em>
+<strong>1982</strong>, <em>92</em>, 805–824, doi:<a href="https://doi.org/10.2307/2232669" class="external-link">10.2307/2232669</a>.</div>
+</div>
+<div id="ref-Bleichrodt_2015" class="csl-entry">
+<div class="csl-left-margin">17. </div>
+<div class="csl-right-inline">Bleichrodt, H.; Wakker, P.P. <span class="nocase">Regret Theory: A Bold Alternative to the
+Alternatives</span>. <em>The Economic Journal</em>
+<strong>2015</strong>, <em>125</em>, 493–532, doi:<a href="https://doi.org/10.1111/ecoj.12200" class="external-link">10.1111/ecoj.12200</a>.</div>
+</div>
+<div id="ref-MartinBland1986" class="csl-entry">
+<div class="csl-left-margin">18. </div>
 <div class="csl-right-inline">Bland, J.M.; Altman, DouglasG. Statistical
 Methods for Assessing Agreement Between Two Methods of Clinical
 Measurement. <em>The Lancet</em> <strong>1986</strong>, <em>327</em>,

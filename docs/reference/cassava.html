@@ -27,7 +27,7 @@ taste and stretchability."><meta property="og:image" content="/logo.png"><!-- ma
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">gosset</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.1</span>
       </span>
     </div>
 
@@ -45,7 +45,7 @@ taste and stretchability."><meta property="og:image" content="/logo.png"><!-- ma
       <a href="../articles/vignette-1-trait-prioritization-and-crop-performance.html">Integrating farmer-generated data and agro-climatic data for crop variety selection</a>
     </li>
     <li>
-      <a href="../articles/vignette-2-gari-eba-consumer-testing.html">Consumer preference of cassava gari-eba</a>
+      <a href="../articles/vignette-2-gari-eba-consumer-testing.html">Which cassava clones to advance for the gari-eba market?</a>
     </li>
   </ul></li>
 <li>
@@ -91,8 +91,10 @@ taste and stretchability.</p>
 
     <div id="format">
     <h2>Format</h2>
-    <p>A data frame with 1000 records and 27 variables</p><dl><dt><code>id</code></dt>
-<dd><p>The tricot package id.</p></dd>
+    <p>A data frame with 1000 records and 31 variables</p><dl><dt><code>id</code></dt>
+<dd><p>The site id in the tricot data publication, made of
+    the trial id and the package number. Trial 8689c5ca397v was tested in
+    Cameroon, 1a0d475458cv in Osun State and 5bb32037a69v in Benue State.</p></dd>
 
     <dt><code>option_a</code></dt>
 <dd><p>The name of genotype A in the comparison.</p></dd>
@@ -190,13 +192,49 @@ taste and stretchability.</p>
 <dd><p>Open question for the reason why the participant ranked the worst
     sample as "worst".</p></dd>
 
+    <dt><code>latitude</code></dt>
+<dd><p>Latitude of the place where the participant
+    tested the samples, in decimal degrees.</p></dd>
+
+    <dt><code>longitude</code></dt>
+<dd><p>Longitude of the place where the participant
+    tested the samples, in decimal degrees.</p></dd>
+
+    <dt><code>marital_status</code></dt>
+<dd><p>The participant marital status ("Married",
+    "Single" or "Widow(er)"). Recorded in Nigeria only.</p></dd>
+
+    <dt><code>occupation</code></dt>
+<dd><p>The participant occupation in six classes
+    ("Farming", "Self-employed off farm", "Salaried employment", "Student",
+    "Housewife" or "Other"). "Farming" includes participants who farm
+    alongside another activity.</p></dd>
+
 
 </dl></div>
     <div id="source">
     <h2>Source</h2>
-    <p>Olaosebikan, et. al. (2023).
+    <p>de Sousa, K., Laporte, M.-A., et al. (2025). Global multi-crop
+agricultural trial data supported by citizen science [Dataset]. Zenodo.
+<a href="https://doi.org/10.5281/zenodo.17112491" class="external-link">doi:10.5281/zenodo.17112491</a>
+. Trials 8689c5ca397v (Cameroon),
+1a0d475458cv (Osun State) and 5bb32037a69v (Benue State).</p>
+<p>Olaosebikan, O., et al. (2023). Drivers of consumer acceptability of
+cassava gari-eba food products across cultural and environmental settings
+using the triadic comparison of technologies approach (tricot).
 Journal of the Science of Food and Agriculture.
 <a href="https://doi.org/10.1002/jsfa.12867" class="external-link">doi:10.1002/jsfa.12867</a></p>
+    </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>The survey variables <code>latitude</code>, <code>longitude</code>,
+<code>marital_status</code> and <code>occupation</code> were added in 2.0.1.
+Coordinates come from the tricot data publication, which rounds them to
+two decimals (about 1.1 km) to protect participants. They give the place
+of testing and are shared by all participants tested there. Marital
+status and occupation come from the replication data of the study.</p>
+<p>The data are dedicated to the public domain under CC0 1.0, as in the
+tricot data publication. Please cite the data publication and the study.</p>
     </div>
 
   </div>

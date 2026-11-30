@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">gosset</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.1</span>
       </span>
     </div>
 
@@ -35,7 +35,7 @@
       <a href="../articles/vignette-1-trait-prioritization-and-crop-performance.html">Integrating farmer-generated data and agro-climatic data for crop variety selection</a>
     </li>
     <li>
-      <a href="../articles/vignette-2-gari-eba-consumer-testing.html">Consumer preference of cassava gari-eba</a>
+      <a href="../articles/vignette-2-gari-eba-consumer-testing.html">Which cassava clones to advance for the gari-eba market?</a>
     </li>
   </ul></li>
 <li>
@@ -61,7 +61,37 @@
     </div>
 
     <div class="section level2">
-<h2 class="page-header" data-toc-text="2.0.0" id="gosset-200-2026-11-23">gosset 2.0.0 (2026-11-23)<a class="anchor" aria-label="anchor" href="#gosset-200-2026-11-23"></a></h2>
+<h2 class="page-header" data-toc-text="2.0.1" id="gosset-201-2026-11-30">gosset 2.0.1 (2026-11-30)<a class="anchor" aria-label="anchor" href="#gosset-201-2026-11-30"></a></h2>
+<div class="section level4">
+<h4 id="bug-fixes-2-0-1">BUG FIXES<a class="anchor" aria-label="anchor" href="#bug-fixes-2-0-1"></a></h4>
+<ul><li>
+<code><a href="../reference/kendallTau.html">kendallTau_permute()</a></code> runs in a single process. It used <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code> with all but one core, which fails on Windows and on single-core machines. Results are unchanged.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="internal-2-0-1">INTERNAL<a class="anchor" aria-label="anchor" href="#internal-2-0-1"></a></h4>
+<ul><li>Removes parallel from Imports and methods from Depends. Drops unused imports from methods, <code><a href="https://hturner.github.io/PlackettLuce/reference/aggregate.html" class="external-link">PlackettLuce::freq()</a></code> and <code><a href="https://rdrr.io/pkg/partykit/man/partynode.html" class="external-link">partykit::partynode()</a></code>.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="vignettes-2-0-1">VIGNETTES<a class="anchor" aria-label="anchor" href="#vignettes-2-0-1"></a></h4>
+<ul><li>The cassava vignette is rewritten around a breeding decision, which clones to advance for the gari-eba market. The two countries tested different genotypes, so each market is now analysed on its own, and the genotypes tested in both are used to compare the markets. The vignette adds reliability against the check with uncertainty, the traits that drive acceptance, consumer segments with a Plackett-Luce tree, and a selection index with breeder or data weights that leaves overall acceptance out.</li>
+<li>The common bean vignette downloads CHIRPS from the CHC server, adds a section on regret across environments, and computes the results quoted in the text.</li>
+<li>ClimMobTools is no longer used and is removed from Suggests.</li>
+</ul></div>
+<div class="section level4">
+<h4 id="data-2-0-1">DATA<a class="anchor" aria-label="anchor" href="#data-2-0-1"></a></h4>
+<ul><li>
+<code>cassava</code> gains four survey variables, <code>latitude</code>, <code>longitude</code>, <code>marital_status</code> and <code>occupation</code>. They come after the 27 existing columns, so code that selects columns by name or by position runs without edits. Suggested by Lily Clements (IDEMS International).</li>
+<li>
+<code>id</code> now holds the site id of the tricot data publication, the trial id followed by the package number. For example “Benue-pkg1” becomes “1a0d475458cv-1” and Cameroon “1” becomes “8689c5ca397v-1”. Code that splits the data by the old <code>id</code> prefix needs the trial id instead.</li>
+<li>The old Nigerian prefixes were swapped at data collection. Records starting with “Benue” were tested in Osun State (trial 1a0d475458cv) and those starting with “Osun” in Benue State (trial 5bb32037a69v).</li>
+<li>
+<code>cassava</code> now comes from the tricot data publication (<a href="doi:10.5281/zenodo.17112491" class="uri">doi:10.5281/zenodo.17112491</a>) and is dedicated to the public domain under CC0 1.0. Coordinates are rounded to two decimals, as published there, to protect participants.</li>
+<li>
+<code>occupation</code> groups the answers into six classes. Nigeria recorded free text and Cameroon closed classes, so both follow the classes of the Cameroon survey plus “Student”. <code>marital_status</code> was recorded in Nigeria only. Both come from the replication data of Olaosebikan et al. (2023). The steps are in <code>dev/cassava-add-survey-columns.R</code>.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="2.0.0" id="gosset-200-2026-11-23">gosset 2.0.0 (2026-11-23)<small>2026-11-23</small><a class="anchor" aria-label="anchor" href="#gosset-200-2026-11-23"></a></h2>
 <p>This is the first CRAN release since 1.5.1. It includes every change in 1.6.0, which was released on GitHub only, so read both sections when upgrading from CRAN. The major version reflects three things. Several functions return different results after a statistical review, the package drops five dependencies, and tree plots are drawn without ggparty. Function names and arguments are unchanged, and code written for 1.5.1 runs without edits.</p>
 <div class="section level4">
 <h4 id="changes-in-results-2-0-0">CHANGES IN RESULTS<a class="anchor" aria-label="anchor" href="#changes-in-results-2-0-0"></a></h4>
