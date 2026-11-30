@@ -221,24 +221,96 @@ if (n_nodes > 1) {
 ## ----tree-plot, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6-----
 plot(tree, ref = check)
 
-## ----index-weights, message = FALSE, eval = TRUE, echo = TRUE-----------------
-breeder = list(
-  Nigeria = c(taste = 0.30, stretchability = 0.25, mouldability = 0.15,
-              smoothness = 0.15, colour = 0.15),
-  Cameroon = c(taste = 0.30, stretchability = 0.25, firmness = 0.15,
-               odour = 0.15, colour = 0.15)
+## ----tpp, message = FALSE, eval = TRUE, echo = TRUE---------------------------
+# requirement levels of the profile traits, GloMIP, retrieved 30 November 2026
+# TPP00599 (Nigeria) and TPP00600 (Cameroon)
+tpp = data.frame(
+  market = rep(markets, each = 5),
+  trait = c("colour", "smoothness", "mouldability", "stretchability", "taste",
+            "colour", "firmness", "stretchability", "taste", "odour"),
+  tpp_trait = c("Eba Color", "Eba Texture", "Eba Texture", "Eba Texture", "Taste",
+                "Eba Color", "Eba Texture", "Eba Texture", "Taste", NA),
+  requirement = c(rep("Essential: Maintain", 4), "Nice to Have",
+                  rep("Essential: Maintain", 4), NA)
 )
+
+## ----gate, message = FALSE, eval = TRUE, echo = TRUE--------------------------
+gate = data.frame()
+
+for (m in markets) {
+  
+  essential = tpp$trait[tpp$market == m & grepl("^Essential", tpp$requirement)]
+  
+  for (t in essential) {
+    
+    r = reliability(mod[[m]][[t]], ref = check)
+    
+    r = r[r$item != check, ]
+    
+    gate = rbind(gate, data.frame(market = m,
+                                  trait = t,
+                                  item = as.character(r$item),
+                                  reliability = r$reliability,
+                                  worse = r$reliability + r$reliabilitySE < 0.5))
+    
+  }
+  
+}
+
+gate[gate$worse, ]
+
+## ----gate-text, include=FALSE-------------------------------------------------
+gate_txt = sapply(markets, function(m) {
+  x = gate[gate$market == m & gate$worse, ]
+  if (nrow(x) == 0) return(paste0("In ", m, ", all clones pass the gate."))
+  by_item = tapply(x$trait, x$item, paste, collapse = " and ")
+  paste0("In ", m, ", ", 
+         paste0(names(by_item), " (", by_item, ")", collapse = ", "),
+         ifelse(length(by_item) == 1, " falls", " fall"), 
+         " below the check and leave the selection.")
+})
+
+## ----index-weights, message = FALSE, eval = TRUE, echo = TRUE-----------------
+tier = c("Essential: Improve" = 3, "Essential: Maintain" = 2, "Nice to Have" = 1)
+
+tpp$tier = ifelse(is.na(tpp$requirement), 0, tier[tpp$requirement])
+
+# tricot traits that map onto the same profile trait share its weight
+key = paste(tpp$market, tpp$tpp_trait)
+
+tpp$weight = tpp$tier / ave(tpp$tier, key, FUN = length)
+
+tpp$weight = ave(tpp$weight, tpp$market, FUN = function(x) x / sum(x))
+
+profile_weights = lapply(markets, function(m) {
+  x = tpp[tpp$market == m, ]
+  setNames(x$weight, x$trait)
+})
 
 data_weights = lapply(markets, function(m) {
   k = kendall[kendall$market == m, ]
   w = pmax(k$kendallTau, 0)
-  names(w) = k$trait
-  w / sum(w)
+  setNames(w / sum(w), k$trait)
 })
 
-names(data_weights) = markets
+names(profile_weights) = names(data_weights) = markets
 
-data_weights
+weights = do.call("rbind", lapply(markets, function(m) {
+  data.frame(market = m,
+             trait = names(profile_weights[[m]]),
+             profile = round(profile_weights[[m]], 2),
+             data = round(data_weights[[m]][names(profile_weights[[m]])], 2))
+}))
+
+rownames(weights) = NULL
+
+weights
+
+## ----weights-text, include=FALSE----------------------------------------------
+gap_txt = sapply(markets, function(m) {
+  x = weights[weights$market == m, ]
+  x$trait[which.max(x$data - x$profile)]
+})
 
 ## ----index, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6---------
 selection_score = function(models, w) {
@@ -253,43 +325,61 @@ selection_score = function(models, w) {
 select = data.frame()
 
 for (m in markets) {
-
-  for (s in c("Breeder weights", "Data weights")) {
-
-    w = if (s == "Breeder weights") breeder[[m]] else data_weights[[m]]
-
+  
+  for (s in c("Profile weights", "Data weights")) {
+    
+    w = if (s == "Profile weights") profile_weights[[m]] else data_weights[[m]]
+    
     x = selection_score(mod[[m]], w)
-
+    
     x$market = m
-
+    
     x$scheme = s
-
+    
     select = rbind(select, x)
-
+    
   }
-
+  
 }
+
+failed = paste(gate$market, gate$item)[gate$worse]
+
+select$gate = ifelse(paste(select$market, select$item) %in% failed, 
+                     "Worse than the check", 
+                     "Passes the gate")
 
 average = data.frame(market = markets,
                      average = sapply(markets, function(m) {
                        1 / length(coef(mod[[m]][["overall"]]))
                      }))
 
-ggplot(select, aes(x = score, y = reorder(item, score))) +
-  geom_col(width = 0.6, fill = "#2166ac") +
-  geom_vline(data = average,
+ggplot(select, aes(x = score, y = reorder(item, score), fill = gate)) +
+  geom_col(width = 0.6) +
+  geom_vline(data = average, 
              aes(xintercept = average),
              linetype = "dashed",
              colour = "grey40") +
   facet_grid(market ~ scheme, scales = "free_y", space = "free_y") +
+  scale_fill_manual(values = c("Passes the gate" = "#2166ac",
+                               "Worse than the check" = "grey75")) +
   theme_bw() +
-  theme(panel.grid.minor = element_blank()) +
-  labs(x = "Selection score", y = "")
+  theme(panel.grid.minor = element_blank(),
+        legend.position = "bottom") +
+  labs(x = "Selection score", y = "", fill = "")
 
 ## ----index-text, include=FALSE------------------------------------------------
-top_index = function(m, s) {
-  x = select[select$market == m & select$scheme == s, ]
+decide = function(m, s) {
+  x = select[select$market == m & select$scheme == s & 
+               select$gate == "Passes the gate", ]
+  ck = x$score[x$item == check]
+  x = x[x$item != check, ]
   x = x[order(-x$score), ]
-  paste(x$item[1:2], collapse = " and ")
+  above = x$item[x$score > ck]
+  if (length(above) == 0) {
+    return(paste0("in ", m, " no clone that passes the gate scores above Obasanjo-2"))
+  }
+  paste0("in ", m, " ", paste(above, collapse = ", "), 
+         ifelse(length(above) == 1, " scores", " score"), 
+         " above Obasanjo-2")
 }
 
