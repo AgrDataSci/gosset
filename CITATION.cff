@@ -1,70 +1,78 @@
-# --------------------------------------------
-# CITATION file created with {cffr} R package
+# ------------------------------------------------
+# CITATION.cff file created with {cffr} R package
 # See also: https://docs.ropensci.org/cffr/
-# --------------------------------------------
-
+# ------------------------------------------------
+ 
 cff-version: 1.2.0
 message: 'To cite package "gosset" in publications use:'
 type: software
 license: MIT
 title: 'gosset: Tools for Data Analysis in Experimental Agriculture'
 version: 2.0.1
+doi: 10.1016/j.softx.2023.101402
+identifiers:
+- type: doi
+  value: 10.32614/CRAN.package.gosset
 abstract: Methods to analyse experimental agriculture data, from data synthesis to
   model selection and visualisation, with a focus on ranking data from decentralised
-  on-farm trials with the 'tricot' approach (van Etten et al. 2019 <doi:10.1017/S0014479716000739>).
+  on-farm trials with the 'tricot' approach (van Etten et al. 2019 <https://doi.org/10.1017/S0014479716000739>).
   Includes tools to build rankings, fit and cross-validate Plackett-Luce models and
   trees, compare traits with Kendall's tau, and summarise results as worth, regret
   and preference indices. The package is named after W.S. Gosset aka 'Student', a
   pioneer of modern statistics in small sample experimental design and analysis.
 authors:
-- family-names: de Sousa
+- family-names: Sousa
   given-names: Kauê
+  name-particle: de
   email: desousa.kaue@gmail.com
   orcid: https://orcid.org/0000-0002-7571-7845
-  affiliation: "Bioversity International; University of Inland Norway"
-- family-names: van Etten
+- family-names: Etten
   given-names: Jacob
+  name-particle: van
   orcid: https://orcid.org/0000-0001-7554-2558
-  affiliation: "Bioversity International"
 - family-names: Brown
   given-names: David
-  affiliation: "Cornell University"
   orcid: https://orcid.org/0000-0003-2859-1618
 - family-names: Steinke
   given-names: Jonathan
-  affiliation: "Bioversity International"
   orcid: https://orcid.org/0000-0001-5742-702X
-- family-names: van Heerwaarden
+- family-names: Heerwaarden
   given-names: Joost
-  affiliation: "Wageningen University and Research"
+  name-particle: van
   orcid: https://orcid.org/0000-0002-4959-3914
 preferred-citation:
   type: article
   title: 'gosset: An R Package for Analysis and Synthesis of Ranking Data in Agricultural
     Experimentation'
   authors:
-  - family-names: de Sousa
+  - family-names: Sousa
     given-names: Kauê
-  - family-names: van Etten
+    name-particle: de
+    email: desousa.kaue@gmail.com
+    orcid: https://orcid.org/0000-0002-7571-7845
+  - family-names: Etten
     given-names: Jacob
+    name-particle: van
+    orcid: https://orcid.org/0000-0001-7554-2558
   - family-names: Brown
     given-names: David
+    orcid: https://orcid.org/0000-0003-2859-1618
   - family-names: Steinke
     given-names: Jonathan
+    orcid: https://orcid.org/0000-0001-5742-702X
   doi: 10.1016/j.softx.2023.101402
   url: https://doi.org/10.1016/j.softx.2023.101402
   year: '2023'
   publisher:
     name: Elsevier BV
   journal: SoftwareX
-  volume: '22'
-  start: '101402'
 repository: https://CRAN.R-project.org/package=gosset
-repository-code: https://github.com/AgrDataSci/gosset
+repository-code: https://github.com/agrdatasci/gosset
 url: https://agrdatasci.github.io/gosset/
 contact:
-- family-names: de Sousa
+- family-names: Sousa
   given-names: Kauê
+  name-particle: de
   email: desousa.kaue@gmail.com
   orcid: https://orcid.org/0000-0002-7571-7845
 keywords:
@@ -74,3 +82,361 @@ keywords:
 - plackett-luce
 - ranking-data
 - tricot
+references:
+- type: software
+  title: 'R: A Language and Environment for Statistical Computing'
+  notes: Depends
+  url: https://www.R-project.org/
+  authors:
+  - name: R Core Team
+    website: https://ror.org/02zz1nj61
+  institution:
+    name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
+    address: Vienna, Austria
+  year: '2026'
+  doi: 10.32614/R.manuals
+  version: '>= 3.5.0'
+- type: software
+  title: 'R: A Language and Environment for Statistical Computing'
+  notes: Depends
+  authors:
+  - name: R Core Team
+    website: https://ror.org/02zz1nj61
+  institution:
+    name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
+    address: Vienna, Austria
+  year: '2026'
+  doi: 10.32614/R.manuals
+- type: software
+  title: 'ggplot2: Create Elegant Data Visualisations Using the Grammar of Graphics'
+  notes: Imports
+  url: https://ggplot2.tidyverse.org
+  repository: https://CRAN.R-project.org/package=ggplot2
+  authors:
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+    orcid: https://orcid.org/0000-0003-4757-117X
+  - family-names: Chang
+    given-names: Winston
+    orcid: https://orcid.org/0000-0002-1576-2126
+  - family-names: Henry
+    given-names: Lionel
+  - family-names: Pedersen
+    given-names: Thomas Lin
+    email: thomas.pedersen@posit.co
+    orcid: https://orcid.org/0000-0002-5147-4711
+  - family-names: Takahashi
+    given-names: Kohske
+  - family-names: Wilke
+    given-names: Claus
+    orcid: https://orcid.org/0000-0002-7470-9261
+  - family-names: Woo
+    given-names: Kara
+    orcid: https://orcid.org/0000-0002-5125-4188
+  - family-names: Yutani
+    given-names: Hiroaki
+    orcid: https://orcid.org/0000-0002-3385-7233
+  - family-names: Dunnington
+    given-names: Dewey
+    orcid: https://orcid.org/0000-0002-9415-4582
+  - family-names: Brand
+    given-names: Teun
+    name-particle: van den
+    orcid: https://orcid.org/0000-0002-9335-7468
+  year: '2026'
+  doi: 10.32614/CRAN.package.ggplot2
+  version: '>= 3.4.0'
+- type: software
+  title: 'partykit: A Toolkit for Recursive Partytioning'
+  notes: Imports
+  url: https://codeberg.org/thothorn/partykit
+  repository: https://CRAN.R-project.org/package=partykit
+  authors:
+  - family-names: Hothorn
+    given-names: Torsten
+    email: Torsten.Hothorn@R-project.org
+    orcid: https://orcid.org/0000-0001-8301-0471
+  - family-names: Zeileis
+    given-names: Achim
+    email: Achim.Zeileis@R-project.org
+    orcid: https://orcid.org/0000-0003-0918-3766
+  year: '2026'
+  doi: 10.32614/CRAN.package.partykit
+- type: software
+  title: 'PlackettLuce: Plackett-Luce Models for Rankings'
+  notes: Imports
+  url: https://hturner.github.io/PlackettLuce/
+  repository: https://CRAN.R-project.org/package=PlackettLuce
+  authors:
+  - family-names: Turner
+    given-names: Heather
+    email: ht@heatherturner.net
+    orcid: https://orcid.org/0000-0002-1256-3375
+  - family-names: Kosmidis
+    given-names: Ioannis
+    orcid: https://orcid.org/0000-0003-1556-0302
+  - family-names: Firth
+    given-names: David
+    orcid: https://orcid.org/0000-0003-0302-2312
+  year: '2026'
+  doi: 10.32614/CRAN.package.PlackettLuce
+- type: software
+  title: 'psychotools: Psychometric Modeling Infrastructure'
+  notes: Imports
+  repository: https://CRAN.R-project.org/package=psychotools
+  authors:
+  - family-names: Zeileis
+    given-names: Achim
+    email: Achim.Zeileis@R-project.org
+    orcid: https://orcid.org/0000-0003-0918-3766
+  - family-names: Strobl
+    given-names: Carolin
+    email: Carolin.Strobl@psychologie.uzh.ch
+    orcid: https://orcid.org/0000-0003-0952-3230
+  - family-names: Wickelmaier
+    given-names: Florian
+  - family-names: Komboz
+    given-names: Basil
+  - family-names: Kopf
+    given-names: Julia
+  - family-names: Schneider
+    given-names: Lennart
+    orcid: https://orcid.org/0000-0003-4152-5308
+  - family-names: Debelak
+    given-names: Rudolf
+    orcid: https://orcid.org/0000-0001-8900-2106
+  year: '2026'
+  doi: 10.32614/CRAN.package.psychotools
+- type: software
+  title: 'qvcalc: Quasi Variances for Factor Effects in Statistical Models'
+  notes: Imports
+  url: https://davidfirth.github.io/qvcalc/
+  repository: https://CRAN.R-project.org/package=qvcalc
+  authors:
+  - family-names: Firth
+    given-names: David
+    email: d.firth@warwick.ac.uk
+    orcid: https://orcid.org/0000-0003-0302-2312
+  year: '2025'
+  doi: 10.32614/CRAN.package.qvcalc
+- type: software
+  title: 'R: A Language and Environment for Statistical Computing'
+  notes: Imports
+  authors:
+  - name: R Core Team
+    website: https://ror.org/02zz1nj61
+  institution:
+    name: R Foundation for Statistical Computing
+    website: https://ror.org/05qewa988
+    address: Vienna, Austria
+  year: '2026'
+  doi: 10.32614/R.manuals
+- type: software
+  title: 'patchwork: The Composer of Plots'
+  notes: Imports
+  url: https://patchwork.data-imaginist.com
+  repository: https://CRAN.R-project.org/package=patchwork
+  authors:
+  - family-names: Pedersen
+    given-names: Thomas Lin
+    email: thomasp85@gmail.com
+    orcid: https://orcid.org/0000-0002-5147-4711
+  year: '2025'
+  doi: 10.32614/CRAN.package.patchwork
+- type: software
+  title: 'BradleyTerry2: Bradley-Terry Models'
+  notes: Suggests
+  url: https://github.com/hturner/BradleyTerry2
+  repository: https://CRAN.R-project.org/package=BradleyTerry2
+  authors:
+  - family-names: Turner
+    given-names: Heather
+    email: ht@heatherturner.net
+  - family-names: Firth
+    given-names: David
+  year: '2026'
+  doi: 10.32614/CRAN.package.BradleyTerry2
+- type: software
+  title: 'ggrepel: Automatically Position Non-Overlapping Text Labels with ''ggplot2'''
+  notes: Suggests
+  url: https://ggrepel.slowkow.com/
+  repository: https://CRAN.R-project.org/package=ggrepel
+  authors:
+  - family-names: Slowikowski
+    given-names: Kamil
+    email: kslowikowski@gmail.com
+    orcid: https://orcid.org/0000-0002-2843-6370
+  year: '2026'
+  doi: 10.32614/CRAN.package.ggrepel
+- type: software
+  title: 'climatrends: Climate Variability Indices for Ecological Modelling'
+  notes: Suggests
+  url: https://agrdatasci.github.io/climatrends/
+  repository: https://CRAN.R-project.org/package=climatrends
+  authors:
+  - family-names: Sousa
+    given-names: Kauê
+    name-particle: de
+    email: desousa.kaue@gmail.com
+    orcid: https://orcid.org/0000-0002-7571-7845
+  year: '2025'
+  doi: 10.32614/CRAN.package.climatrends
+- type: software
+  title: 'ClimMobTools: API Client for the ''ClimMob'' Platform'
+  notes: Suggests
+  url: https://agrdatasci.github.io/ClimMobTools/
+  repository: https://CRAN.R-project.org/package=ClimMobTools
+  authors:
+  - family-names: Sousa
+    given-names: Kauê
+    name-particle: de
+    email: desousa.kaue@gmail.com
+    orcid: https://orcid.org/0000-0002-7571-7845
+  - family-names: Etten
+    given-names: Jacob
+    name-particle: van
+    orcid: https://orcid.org/0000-0001-7554-2558
+  - family-names: Madriz
+    given-names: Brandon
+  year: '2025'
+  doi: 10.32614/CRAN.package.ClimMobTools
+- type: software
+  title: 'chirps: Access Climate Hazards Center Datasets'
+  notes: Suggests
+  url: https://docs.ropensci.org/chirps/
+  repository: https://CRAN.R-project.org/package=chirps
+  authors:
+  - family-names: Sousa
+    given-names: Kauê
+    name-particle: de
+    email: desousa.kaue@gmail.com
+    orcid: https://orcid.org/0000-0002-7571-7845
+  - family-names: Sparks
+    given-names: Adam H.
+    orcid: https://orcid.org/0000-0002-0061-8359
+  - family-names: Ghosh
+    given-names: Aniruddha
+    orcid: https://orcid.org/0000-0003-3667-8019
+  - family-names: Cordano
+    given-names: Emanuele
+    orcid: https://orcid.org/0000-0002-3508-5898
+  year: '2026'
+  doi: 10.32614/CRAN.package.chirps
+- type: software
+  title: 'gnm: Generalized Nonlinear Models'
+  notes: Suggests
+  url: https://github.com/hturner/gnm
+  repository: https://CRAN.R-project.org/package=gnm
+  authors:
+  - family-names: Turner
+    given-names: Heather
+    email: ht@heatherturner.net
+    orcid: https://orcid.org/0000-0002-1256-3375
+  - family-names: Firth
+    given-names: David
+    orcid: https://orcid.org/0000-0003-0302-2312
+  year: '2023'
+  doi: 10.32614/CRAN.package.gnm
+- type: software
+  title: 'knitr: A General-Purpose Package for Dynamic Report Generation in R'
+  notes: Suggests
+  url: https://yihui.org/knitr/
+  repository: https://CRAN.R-project.org/package=knitr
+  authors:
+  - family-names: Xie
+    given-names: Yihui
+    email: xie@yihui.name
+    orcid: https://orcid.org/0000-0003-0645-5666
+  year: '2026'
+  doi: 10.32614/CRAN.package.knitr
+- type: software
+  title: 'psychotree: Recursive Partitioning Based on Psychometric Models'
+  notes: Suggests
+  url: https://zeileis.codeberg.page/psychotree/
+  repository: https://CRAN.R-project.org/package=psychotree
+  authors:
+  - family-names: Zeileis
+    given-names: Achim
+    email: Achim.Zeileis@R-project.org
+    orcid: https://orcid.org/0000-0003-0918-3766
+  - family-names: Strobl
+    given-names: Carolin
+    email: Carolin.Strobl@psychologie.uzh.ch
+    orcid: https://orcid.org/0000-0003-0952-3230
+  - family-names: Wickelmaier
+    given-names: Florian
+  - family-names: Komboz
+    given-names: Basil
+  - family-names: Kopf
+    given-names: Julia
+  - family-names: Schneider
+    given-names: Lennart
+    email: Lennart.Sch@web.de
+    orcid: https://orcid.org/0000-0003-4152-5308
+  - family-names: Dreifuss
+    given-names: David
+  - family-names: Debelak
+    given-names: Rudolf
+    email: rudolf.debelak@gmail.com
+    orcid: https://orcid.org/0000-0001-8900-2106
+  year: '2026'
+  doi: 10.32614/CRAN.package.psychotree
+- type: software
+  title: 'rmarkdown: Dynamic Documents for R'
+  notes: Suggests
+  url: https://pkgs.rstudio.com/rmarkdown/
+  repository: https://CRAN.R-project.org/package=rmarkdown
+  authors:
+  - family-names: Allaire
+    given-names: JJ
+    email: jj@posit.co
+  - family-names: Xie
+    given-names: Yihui
+    email: xie@yihui.name
+    orcid: https://orcid.org/0000-0003-0645-5666
+  - family-names: Dervieux
+    given-names: Christophe
+    email: cderv@posit.co
+    orcid: https://orcid.org/0000-0003-4474-2498
+  - family-names: McPherson
+    given-names: Jonathan
+    email: jonathan@posit.co
+  - family-names: Luraschi
+    given-names: Javier
+  - family-names: Ushey
+    given-names: Kevin
+    email: kevin@posit.co
+  - family-names: Atkins
+    given-names: Aron
+    email: aron@posit.co
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+  - family-names: Cheng
+    given-names: Joe
+    email: joe@posit.co
+  - family-names: Chang
+    given-names: Winston
+    email: winston@posit.co
+  - family-names: Iannone
+    given-names: Richard
+    email: rich@posit.co
+    orcid: https://orcid.org/0000-0003-3925-190X
+  year: '2026'
+  doi: 10.32614/CRAN.package.rmarkdown
+- type: software
+  title: 'testthat: Unit Testing for R'
+  notes: Suggests
+  url: https://testthat.r-lib.org
+  repository: https://CRAN.R-project.org/package=testthat
+  authors:
+  - family-names: Wickham
+    given-names: Hadley
+    email: hadley@posit.co
+  year: '2026'
+  doi: 10.32614/CRAN.package.testthat
+  version: '>= 3.0.0'
+
