@@ -102,7 +102,7 @@ worth_map(mod,
 # chirps = get_chirps(covar[, c("longitude","latitude")],
 #                      dates = as.character(dates),
 #                      as.matrix = TRUE,
-#                      server = "ClimateSERV")
+#                      server = "CHC")
 
 ## ----chirps2, message=FALSE, eval=TRUE, echo=FALSE----------------------------
 
@@ -158,6 +158,43 @@ rel = rel[c(1:5)]
 rel
 
 
+## ----rel-text, include=FALSE--------------------------------------------------
+rules = node_rules(tree)
+
+n_above = sapply(rules$node, function(n) {
+  sum(rel$node == n & rel$item != "Amadeus 77")
+})
+
+rel_txt = paste0(n_above, 
+                 ifelse(n_above == 1, " variety outperforms", " varieties outperform"),
+                 " Amadeus 77 where ", rules$rules, 
+                 collapse = ", and ")
+
+# the best variety in each node and its rank for yield across all farms
+cf = coef(tree, log = FALSE)
+
+best = colnames(cf)[apply(cf, 1, which.max)]
+
+yield_rank = rank(-coef(PlackettLuce(R[[yield]]), log = FALSE))[best]
+
+k = which.max(yield_rank)
+
+if (yield_rank[k] > 1) {
+  best_txt = paste0("For instance, ", best[k], " ranks ", yield_rank[k], 
+                    " of ", ncol(cf), " varieties for yield across all farms, ",
+                    "but it is the best variety where ", 
+                    rules$rules[match(rownames(cf)[k], rules$node)], ".")
+} else {
+  best_txt = paste0(best[k], " is the best variety both across all farms and within the nodes.")
+}
+
+## ----regret, message=FALSE, eval=TRUE, echo=TRUE------------------------------
+set.seed(1206)
+
+reg = regret(tree)
+
+reg[1:5, ]
+
 ## ----compare, message=FALSE, echo=TRUE, eval=TRUE, out.width="50%"------------
 Overall = PlackettLuce(R[[baseline]])
 Yield = PlackettLuce(R[[yield]])
@@ -165,4 +202,11 @@ Yield = PlackettLuce(R[[yield]])
 compare(Overall, Yield) +
   labs(x = "Average log(worth)",
        y = "Difference (Overall appreciation - Yield)")
+
+## ----compare-text, include=FALSE----------------------------------------------
+items_ov = names(coef(Overall, log = FALSE))
+
+gain = log(coef(Overall, log = FALSE)) - log(coef(Yield, log = FALSE)[items_ov])
+
+best_gain = names(which.max(gain))
 

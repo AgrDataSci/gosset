@@ -1,41 +1,39 @@
 ---
-title: "Consumer preference of cassava gari-eba"
+title: "Which cassava clones to advance for the gari-eba market?"
 package: gosset
 author:
 - name: Kauê de Sousa
   affiliation: Digital Inclusion, Bioversity International, Montpellier, France </br> Department of Agricultural Sciences, University of Inland Norway, Hamar, Norway
 output: html_document
 vignette: >
-  %\VignetteIndexEntry{Case study 2: consumer evaluation cassava}
+  %\VignetteIndexEntry{Case study 2: consumer acceptance of cassava gari-eba}
   %\VignetteEncoding{UTF-8}
   %\VignetteEngine{knitr::rmarkdown_notangle}
   %\VignetteDepends{ggplot2}
   %\VignetteDepends{PlackettLuce}
-  %\VignetteDepends{ClimMobTools}
   %\VignetteDepends{patchwork}
 bibliography: ["vignette.bib"]
 csl: citationstyle.csl
 ---
 
-```{r setup, include=FALSE} 
-knitr::opts_chunk$set(warning = FALSE, message = FALSE) 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 ```
 
 # Introduction
 
-This vignette demonstrates a workflow for analyzing consumer preference data from decentralized trials of cassava (*Manihot esculenta* Crantz) varieties in Nigeria and Cameroon. Using the tricot approach [@deSousa2024], 1,000 participants evaluated gari-eba made from 13 cassava genotypes in 2022. The trial was implemented by the International Institute of Tropical Agriculture (IITA) under the RTBFoods project (https://rtbfoods.cirad.fr). Participants assessed overall preference and traits such as color, stretchability, and taste, reflecting diverse consumer priorities.
+Food quality is part of the product profile of a cassava (*Manihot esculenta* Crantz) variety. A clone with high yield can still fail if consumers reject the gari and eba made from it. This vignette asks the question a breeder faces at the end of a testing cycle. Which clones beat the check on consumer acceptance, in each target market, and on which quality traits?
 
-Building on studies by Olaosebikan et al. (2023) [@Olaosebikan2023] and Emmanuel Alamu et al. (2023) [@EmmanuelAlamu2023], this vignette introduces an alternative workflow. It leverages statistical models, such as the Plackett-Luce model, to analyze overall preference, explore trait-specific performance, and account for consumer heterogeneity. By segmenting the data by groups like country, the analysis uncovers context-specific varietal performance and identifies the best varieties for specific groups.
+The `cassava` data come from consumer tests run by the International Institute of Tropical Agriculture (IITA) under the RTBFoods project in 2022, using the tricot approach [@deSousa2024]. In total, 1,000 consumers in Nigeria and Cameroon each tasted eba from three of 13 cassava genotypes and ranked them as best and worst for overall acceptance and for several quality traits [@Olaosebikan2023; @EmmanuelAlamu2023]. The data are also part of the tricot data publication, with the trial ids given in `?cassava`.
 
-Additionally, a weighted selection index is proposed to integrate multiple traits, enabling a data-driven approach to ranking varieties. This workflow emphasizes a consumer- and market-oriented approach, offering insights into plant breeding and selection strategies that align with local preferences and environmental contexts. *The selection index approach is under development and open for improvements, suggestions and comments*. 
+The workflow has five steps. We first check the trial design, then compare clones with the check in each market. We then look at the traits that drive acceptance, test for consumer segments within a market, and combine the traits in a selection index.
 
-# Read the data and select traits
+# The trial design
 
-The `cassava` data is a data frame with 1,000 observations and 31 variables, which are described in the data documentation with `?cassava`. This vignette will require the packages PlackettLuce [@Turner2020], ClimMobTools [@ClimMobTools], ggplot2 [@ggplot2], and patchwork [@patchwork].
+We use gosset for the rankings, PlackettLuce [@Turner2020] for the models, ggplot2 [@ggplot2] for the charts and patchwork [@patchwork] to combine them.
 
 ``` {r starting, message = FALSE, eval = TRUE, echo = TRUE}
 library("gosset")
-library("ClimMobTools")
 library("PlackettLuce")
 library("ggplot2")
 library("patchwork")
@@ -44,305 +42,330 @@ data("cassava", package = "gosset")
 
 dat = cassava
 
-head(dat[, 1:11])
+# the columns with the three genotypes each consumer tasted
+pack = c("option_a", "option_b", "option_c")
 
+# the local check
+check = "Obasanjo-2"
+
+markets = c("Nigeria", "Cameroon")
 ```
 
-Here, we select the columns with complete cases to perform the analysis. The remaining traits (tested in both studies) are color, stretchability, taste, and overall preference.
+Before any model, check which genotypes were tested in each market. Rankings only compare genotypes that the same consumers tasted.
 
-``` {r select, message = FALSE, eval = TRUE, echo = TRUE}
-keep = unlist(lapply(dat[1:ncol(dat)], function(x) sum(is.na(x))))
+``` {r design, message = FALSE, eval = TRUE, echo = TRUE}
+design = table(unlist(dat[pack]), rep(dat$country, times = length(pack)))
 
-keep = keep == 0
+design
 
-dat = dat[, keep]
+shared = rownames(design)[rowSums(design > 0) == 2]
 
-names(dat)
-
+shared
 ```
 
+The two markets tested different sets of genotypes, and only `r length(shared)` of them, including the check, were tested in both. A single ranking of all 13 genotypes would compare clones that no consumer ever tasted side by side, and it would mix the effect of the genotype with the effect of the market. We therefore analyse each market on its own, and use the shared genotypes to compare the two markets.
 
-The tricot data, in its original form, has a standard structure for storing the ranking data in the form of two columns with the trait name and the value for the best and the worst ranking (e.g., overall_pos, overall_neg). The function `getTraitList()` from the `ClimMobTools` package runs through the columns in the data to identify this structure and validates the rankings. The output is a list with the identified rankings, their strings in the dataset, a vector with the validated rankings, and the trait name. In the cassava dataset, the pattern for the best and worst rankings is `c("_pos", "_neg")`. We input this to the function `getTraitList()` using the argument `pattern =`.
+# Rankings by market
 
-``` {r traitlist, message = FALSE, eval = TRUE, echo = TRUE}
-# extract list of traits from the data
-trait_list = getTraitList(dat, pattern = c("_pos", "_neg"))
+Each market evaluated its own set of quality traits. The traits are stored in pairs of columns, one for the best (`_pos`) and one for the worst (`_neg`) genotype. We keep the traits with answers in each market and convert them into rankings with `rank_tricot()`. Answers where the same genotype was chosen as best and worst are set aside with `validate.rankings = TRUE`.
 
-# trait names extracted from the function 
-traits = unlist(lapply(trait_list, function(x) x$trait_label))
+``` {r rank, message = FALSE, eval = TRUE, echo = TRUE}
+traits = list()
 
-# clean trait names and put them title case
-traits = gsub("(^|[[:space:]])([[:alpha:]])", "\\1\\U\\2", traits, perl = TRUE)
+R = list()
+
+for (m in markets) {
+
+  dat_m = dat[dat$country == m, ]
+
+  # traits with answers in this market
+  tr = sub("_pos$", "", grep("_pos$", names(dat_m), value = TRUE))
+
+  tr = tr[colSums(!is.na(dat_m[paste0(tr, "_pos")])) > 0]
+
+  traits[[m]] = tr
+
+  R[[m]] = lapply(tr, function(t) {
+    rank_tricot(dat_m,
+                items = pack,
+                input = paste0(t, c("_pos", "_neg")),
+                validate.rankings = TRUE)
+  })
+
+  names(R[[m]]) = tr
+
+}
 
 traits
 ```
 
-
-Here, we perform some data preparation by defining the column indices for the variables with the cassava sample names, the names of varieties tested in the study, and the position of "Overall" within the trait list. We set Obasanjo-2 as the check variety.
-
-``` {r prep, message = FALSE, eval = TRUE, echo = TRUE}
-pack = c("option_a", "option_b", "option_c")
-
-items = sort(unique(unlist(dat[pack])))
-
-check = "Obasanjo-2"
-
-ov = which(traits %in% "Overall")
-
-```
-
-# Assess the full data
-
-The Plackett-Luce model [@Turner2020] is used to analyze the data. First, we transform the data into a PlackettLuce object using the function `rank_tricot()`. We use `lapply()` to apply the function to the list of traits.
-
-``` {r rank, message = FALSE, eval = TRUE, echo = TRUE}
-R = lapply(trait_list, function(x) {
-  rank_tricot(dat, 
-              items = pack, 
-              input = x$string,
-              validate.rankings = TRUE)
-})
-```
-
-To fit the model, we use the function `PlackettLuce()` from the package 'PlackettLuce' [@Turner2020], also using `lapply()`. This returns a list of models, one per trait. First, we focus on the overall preference. We use the function `plot()` to visualize the Plackett-Luce estimates as *log-worth* parameters using the argument `log = TRUE`. The argument `levels =` establishes the order of the varieties in the plot. 
-
+We fit one Plackett-Luce model per trait and market. The model estimates the worth of each genotype, the probability that it is preferred over all others. `PlackettLuce()` adds pseudo-rankings by default (`npseudo = 0.5`), which connect all genotypes and shrink the estimates slightly towards each other.
 
 ``` {r plfit, message = FALSE, eval = TRUE, echo = TRUE}
-mod = lapply(R, PlackettLuce)
-
-plot(mod[[ov]],
-     ref = check,
-     log = TRUE,
-     levels = rev(items))
-
+mod = lapply(R, function(r) lapply(r, PlackettLuce))
 ```
 
-The plot shows that the varieties TMS6, Sape and TMEB1 outperform Obasanjo-2 for overall preference. We use the function `reliability()` to identify the improvement achieved by these varieties against reference Obasanjo-2 [@eskridge_1992]. The function returns a data frame with the reliability estimates, where values above 0.5 indicates that the variety outperforms the reference. We plot these results using `ggplot()`.
+# Which clones beat the check?
+
+The function `reliability()` gives the probability that each genotype is preferred over the check [@eskridge_1992]. A value of 0.5 means consumers are indifferent between the genotype and Obasanjo-2.
 
 ``` {r reliability, message = FALSE, eval = TRUE, echo = TRUE}
-rel = reliability(mod[[ov]], ref = check)
+rel = lapply(markets, function(m) {
+  r = reliability(mod[[m]][["overall"]], ref = check)
+  r$market = m
+  r
+})
 
-rel$improvement = round((rel$reliability / 0.5 - 1), 2)
+rel = do.call("rbind", rel)
 
-rel = rel[order(rel$improvement), ]
+rel = rel[rel$item != check, ]
 
-rel$item = factor(rel$item, levels = rel$item)
-
-ggplot(data = rel,
-       aes(x = improvement, 
-           y = item,
-           fill = "white")) +
-  geom_bar(stat = "identity",
-           width = 0.7,
-           position = "dodge", 
-           show.legend = FALSE) +
-  scale_fill_manual(values = "#5aae61") +
-  geom_vline(xintercept = 0,
+ggplot(rel, aes(x = reliability,
+                y = reorder(item, reliability))) +
+  geom_vline(xintercept = 0.5,
              colour = "grey40",
-             linewidth = 1) +
-  theme_classic() +
-  labs(x = "Probability of outperforming the check",
+             linewidth = 0.8) +
+  geom_errorbar(aes(xmin = reliability - reliabilitySE,
+                    xmax = reliability + reliabilitySE),
+                width = 0.2,
+                colour = "grey40") +
+  geom_point(size = 2.5, colour = "#2166ac") +
+  facet_wrap(~ market, scales = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Probability of being preferred over Obasanjo-2",
        y = "")
-
 ```
 
+```{r reliability-text, include=FALSE}
+above = rel[rel$reliability - rel$reliabilitySE > 0.5, ]
 
-The reliability estimates show an improvement in overall preference of 32% for TMS6, 18% for Sape and 8% for TMEB1. 
-
-So far, we have focused solely on the overall preference. However, there are other traits to assess. The function `worth_plot()` can be used to visually analyze and compare variety performance across different traits. The values represented in a worth map are *log-worth* estimates. The function can be used with `ggplot2` functions to improve the plot.
-
-``` {r worth, message = FALSE, eval = TRUE, echo = TRUE}
-worth_map(mod, 
-          labels = traits, 
-          labels.order = c("Overall", "Taste", "Stretchability", "Colour"))
-```
-
-The worth map confirms the superiority of TMS6, Sape and TMEB1 across the traits, but also presents Madame among the top varieties for color. We will return to this analysis later, but for now, let us examine the data from the perspective of different groups to consider heterogeneity in the participants' evaluations, as proposed by van Etten et al. (2023) [@vanEtten2023].
-
-
-# Participants' heterogeneity
-
-We will focus on two covariates to analyze the data: gender and country. The function `likelihood_ratio()` is used to test which of these covariates can provide distinguishable rankings within the groups. 
-
-``` {r llr, message = FALSE, eval = TRUE, echo = TRUE}
-# by gender
-llr1 = lapply(R, function(x){
-  likelihood_ratio(x, split = dat$gender)
+above_txt = sapply(markets, function(m) {
+  x = as.character(above$item[above$market == m])
+  if (length(x) == 0) return("no genotype")
+  paste(x, collapse = ", ")
 })
-
-llr1 = do.call("rbind", llr1)
-
-llr1$trait = traits
-
-llr1
-
-# by country
-llr2 = lapply(R, function(x){
-  likelihood_ratio(x, split = dat$country)
-})
-
-llr2 = do.call("rbind", llr2)
-
-llr2$trait = traits
-
-llr2 
-
 ```
 
-The likelihood-ratio test indicates that sub-setting the data by country provides statistically different rankings. This test can also be used to validate more complex groupings, such as those generated by cluster analysis or farmers' typologies, which include a diverse set of variables (e.g., socio-economic and agroecological), as proposed by Voss et al. (2024) [@Voss2024]. For simplicity, we focus here only on the variable "country."
+Bars show one quasi-standard error. In Nigeria, the genotypes whose bars stay above 0.5 are `r above_txt[["Nigeria"]]`. In Cameroon, they are `r above_txt[["Cameroon"]]`. These are the candidates for advancing in each market on overall acceptance.
 
-Now, returning to the worth map analysis, we can visualize the performance of the varieties within the groups. We iterate over the groups by sub-setting the data in a loop. Within the loop, we create the plots and store them in a list. Finally, we use the `patchwork` package to display the two worth maps.
+# Do the two markets agree?
 
-``` {r worth2, message = FALSE, eval = TRUE, echo = TRUE}
+The genotypes tested in both markets show whether consumers in Nigeria and Cameroon value the same clones. Because both markets used the same check, their probabilities of beating the check can be set side by side.
 
-# get the slice variable as a vector
-slice = dat$country
+``` {r shared, message = FALSE, eval = TRUE, echo = TRUE}
+rel_shared = rel[rel$item %in% shared, ]
 
-# and get the unique values
-slice_lvs = unique(slice)
+ggplot(rel_shared, aes(x = reliability, y = market)) +
+  geom_vline(xintercept = 0.5,
+             colour = "grey40",
+             linewidth = 0.8) +
+  geom_errorbar(aes(xmin = reliability - reliabilitySE,
+                    xmax = reliability + reliabilitySE),
+                width = 0.2,
+                colour = "grey40") +
+  geom_point(size = 2.5, colour = "#2166ac") +
+  facet_wrap(~ item, ncol = 1) +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Probability of being preferred over Obasanjo-2",
+       y = "")
+```
 
-trait_plot = list()
+```{r shared-text, include=FALSE}
+best_shared = sapply(markets, function(m) {
+  x = rel_shared[rel_shared$market == m, ]
+  as.character(x$item[which.max(x$reliability)])
+})
+```
 
-# order of varieties from best to worst in the full dataset
-items_lvls = rev(names(sort(rank(coef(mod[[ov]], log = FALSE) * -1))))
+Among the shared genotypes, the most accepted is `r best_shared[["Nigeria"]]` in Nigeria and `r best_shared[["Cameroon"]]` in Cameroon. Where the markets disagree, a breeding programme serving both needs separate product profiles, or separate recommendations, for each market.
 
-for (i in seq_along(slice_lvs)) {
-  
-  # fit the model also applying the slice
-  mod_i = lapply(R, function(x) {
-    PlackettLuce(x[slice == slice_lvs[i], ])
+# Which traits drive acceptance?
+
+The Kendall correlation ($\tau$) [@Kendall_1939] between each quality trait and overall acceptance shows which traits consumers weigh most when they make their overall choice. `kendallTau()` computes it from the rankings of each consumer.
+
+``` {r kendall, message = FALSE, eval = TRUE, echo = TRUE}
+kendall = lapply(markets, function(m) {
+  tr = setdiff(traits[[m]], "overall")
+  k = lapply(tr, function(t) {
+    kendallTau(R[[m]][[t]], R[[m]][["overall"]])
   })
-  
-  # plot the worth map
-  trait_plot[[i]] = worth_map(mod_i,
-                              labels = traits,
-                              labels.order = c("Overall", "Taste", "Stretchability", "Colour"),
-                              items.order = items_lvls)
-  
-}
-
-# plot the two maps using patchwork
-trait_plot[[1]] + trait_plot[[2]] + plot_layout(ncol = 1)
-
-```
-
-The segmented analysis reveals contrasting results compared to the previous analysis using the full dataset. It highlights the superiority of TMS6 and TMEB1 in Nigeria, and Game Changer and Sape in Cameroon. This approach provides a visual method to select the best variety overall for each group.
-
-# Selection index
-
-To account for all traits in a data-driven manner when selecting varieties, I propose a selection index approach. This method calculates weighted estimates and derives a selection score that represents the overall performance of the varieties across all traits.
-
-Suppose we have three varieties with standardized probabilities for each trait:
-
-| Variety    | Yield (0.5) | Marketability (0.3) | Tolerance to drought (0.2) | Selection Index Score      |
-|------------|--------------------------|---------------------|-----------------------|----------------------------|
-| Variety 1  | 0.8                      | 0.6                 | 0.7                   | (0.8*0.5) + (0.6*0.3) + (0.7*0.2) = **0.71** |
-| Variety 2  | 0.7                      | 0.8                 | 0.5                   | (0.7*0.5) + (0.8*0.3) + (0.5*0.2) = **0.68** |
-| Variety 3  | 0.6                      | 0.7                 | 0.9                   | (0.6*0.5) + (0.7*0.3) + (0.9*0.2) = **0.70** |
-
- 
-Here, *Variety 1* would have the highest selection index score, making it a top choice based on this weighted approach.
-
-For this example, we will use the Kendall’s Tau correlation coefficient [@Kendall_1939], estimated with the function `kendallTau()`. We began by calculating Kendall’s Tau correlation coefficients ($\tau$) for each trait against the overall preference. This non-parametric statistic measures the strength and direction of association between two ranked variables, making it robust to outliers and suitable for ordinal data. The goal is to identify how strongly each trait aligns with farmers' overall preference rankings. We also include the overall preference in the kendall tau estimation as this trait will also be part of the selection index. 
-
-``` {r kendall1, message = FALSE, eval = TRUE, echo = TRUE}
-
-kendall = lapply(R, function(x){
-  kendallTau(x, R[[ov]])
+  k = do.call("rbind", k)
+  k$trait = tr
+  k$market = m
+  k
 })
 
 kendall = do.call("rbind", kendall)
 
-kendall$trait = traits
-
-kendall
-
+ggplot(kendall, aes(x = kendallTau,
+                    y = reorder(trait, kendallTau))) +
+  geom_col(width = 0.6, fill = "#2166ac") +
+  facet_wrap(~ market, scales = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Kendall tau with overall acceptance",
+       y = "")
 ```
 
-Using the Kendall ($\tau$) estimates, we derive weights for each trait. These weights represent the contribution of each trait to the selection. To ensure comparability and sum-to-1 constraints, the weights are normalized. The overall preference score had the highest weight due to its perfect Kendall ($\tau$ = 1.0). While this aligns with intuition, it risks biasing the selection index by disproportionately favoring varieties that score well on "Overall" alone. To address this we apply a penalty specifically to the "Overall" weight to reduce its influence without discarding its importance. We used a logarithmic penalty for "Overall", as it reduces large values more significantly while maintaining relative differences. After penalizing "Overall" all weights are re-normalized to ensure the sum of weights = 1.
-
-
-``` {r kendall2, message = FALSE, eval = TRUE, echo = TRUE}
-
-kendall$weights = kendall$kendallTau / sum(kendall$kendallTau)
-
-# identify the "Overall" trait and apply the penalty
-kendall$weights[ov] = log(1 + kendall$weights[ov])
-
-# re-normalize weights to ensure they sum to 1
-kendall$weights = kendall$weights / sum(kendall$weights)
-
-kendall
-
+```{r kendall-text, include=FALSE}
+top_trait = sapply(markets, function(m) {
+  x = kendall[kendall$market == m, ]
+  x$trait[which.max(x$kendallTau)]
+})
 ```
 
-After applying the penalty and re-normalizing, the influence of "Overall" was reduced, and its weight was redistributed proportionally to other traits. The adjusted weights are now ready for inclusion in the selection index to rank cassava varieties. The overarching goal is to have a global selection index that reflects the preferences of the entire population in the dataset. If the groups have distinct preferences or represent different environments, calculating weights separately for each group ensures that the index reflects their unique priorities. Here we assume that the relationships between traits and the "Overall" are consistent across groups.
+The trait most aligned with overall acceptance is `r top_trait[["Nigeria"]]` in Nigeria and `r top_trait[["Cameroon"]]` in Cameroon. These correlations are evidence for the weights of a product profile, as used in the selection index below.
 
-We iterate over the groups in a loop, storing the model coefficients in a data frame for visualization with `ggplot`. The selection index is computed as:
+The worth map shows how the genotypes of each market perform across all its traits. Values are log-worth relative to the average genotype.
 
-``` {r selection, message = FALSE, eval = TRUE, echo = TRUE}
+``` {r worth, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 7}
+maps = lapply(markets, function(m) {
+  worth_map(mod[[m]], labels = traits[[m]]) +
+    labs(title = m, x = "", y = "")
+})
 
-weights = kendall$weights
+maps[[1]] / maps[[2]]
+```
+
+# Consumer segments within a market
+
+Consumers within a market may not agree either. A Plackett-Luce tree [@Turner2020] splits consumers into groups with distinct rankings, using covariates such as gender, age, marital status and occupation. We fit it for overall acceptance in Nigeria, where all four covariates were recorded.
+
+``` {r tree, message = FALSE, eval = TRUE, echo = TRUE}
+nga = dat$country == "Nigeria"
+
+G = rank_tricot(dat[nga, ],
+                items = pack,
+                input = c("overall_pos", "overall_neg"),
+                group = TRUE,
+                validate.rankings = TRUE)
+
+covar = dat[nga, c("gender", "age", "marital_status", "occupation")]
+
+covar$gender = factor(covar$gender)
+
+covar$marital_status = factor(covar$marital_status)
+
+covar$occupation = factor(covar$occupation)
+
+pld = cbind(G, covar)
+
+tree = pltree(G ~ gender + age + marital_status + occupation,
+              data = pld,
+              alpha = 0.05,
+              minsize = 50)
+
+tree
+```
+
+```{r tree-text, include=FALSE}
+n_nodes = length(partykit::nodeids(tree, terminal = TRUE))
+
+if (n_nodes > 1) {
+  tree_txt = paste0("The tree splits Nigerian consumers into ", n_nodes,
+                    " segments, with the rules ",
+                    paste(node_rules(tree)$rules, collapse = "; "),
+                    ". Each segment ranks the genotypes differently, so a clone can be accepted in one segment and not in another.")
+} else {
+  tree_txt = "The tree finds no split at the 0.05 level. Nigerian consumers rank the genotypes alike across gender, age, marital status and occupation, so one recommendation serves the whole market."
+}
+```
+
+`r tree_txt`
+
+``` {r tree-plot, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6}
+plot(tree, ref = check)
+```
+
+The same model can take any covariate collected with the rankings, such as the processing role of the consumer or the location of testing. Segments that persist across seasons are candidates for market segments in a breeding programme.
+
+# Selection index
+
+A selection index combines the quality traits into one score per genotype. Each trait gets a weight, and the score is the weighted sum of the worth of the genotype in each trait. Worth sums to one within each trait, so a score above one divided by the number of genotypes (the dashed line) means the genotype does better than the average genotype in that market.
+
+The weights should come from the product profile of the breeding programme. We compare two ways of setting them. The breeder weights below are an example only, to be replaced by those of your product profile. The data weights use the Kendall correlation of each trait with overall acceptance, with negative values set to zero. Overall acceptance itself is left out of the index, because it already summarises the other traits.
+
+``` {r index-weights, message = FALSE, eval = TRUE, echo = TRUE}
+breeder = list(
+  Nigeria = c(taste = 0.30, stretchability = 0.25, mouldability = 0.15,
+              smoothness = 0.15, colour = 0.15),
+  Cameroon = c(taste = 0.30, stretchability = 0.25, firmness = 0.15,
+               odour = 0.15, colour = 0.15)
+)
+
+data_weights = lapply(markets, function(m) {
+  k = kendall[kendall$market == m, ]
+  w = pmax(k$kendallTau, 0)
+  names(w) = k$trait
+  w / sum(w)
+})
+
+names(data_weights) = markets
+
+data_weights
+```
+
+``` {r index, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6}
+selection_score = function(models, w) {
+  items = names(coef(models[["overall"]], log = FALSE))
+  worth = sapply(names(w), function(t) {
+    coef(models[[t]], log = FALSE)[items]
+  })
+  score = as.vector(worth %*% w)
+  data.frame(item = items, score = score)
+}
 
 select = data.frame()
 
-for (i in seq_along(slice_lvs)) {
-  
-  # fit the model
-  mod_i = lapply(R, function(x) {
-    PlackettLuce(x[slice == slice_lvs[i], ])
-  })
-  
-  # extract the coefficients
-  coeffs = lapply(mod_i, function(x) {coefficients(x, log = FALSE)})
-  
-  coeffs = do.call("rbind", coeffs)
-  
-  # apply the weights within the coefficients
-  coeffs = apply(coeffs, 2, function(x) {x * weights})
-  
-  coeffs = colSums(coeffs)
-  
-  # put it in a data.frame
-  select_i = data.frame(item = names(coeffs),
-                        slice = slice_lvs[i],
-                        score = as.vector(coeffs))
-  
-  select = rbind(select, select_i)
-  
-  
+for (m in markets) {
+
+  for (s in c("Breeder weights", "Data weights")) {
+
+    w = if (s == "Breeder weights") breeder[[m]] else data_weights[[m]]
+
+    x = selection_score(mod[[m]], w)
+
+    x$market = m
+
+    x$scheme = s
+
+    select = rbind(select, x)
+
+  }
+
 }
 
-ggplot(data = select,
-       aes(x = score, 
-           y = item,
-           fill = slice)) +
-  geom_bar(stat = "identity",
-           width = 0.7,
-           position = "dodge") +
-  scale_fill_manual(values = c("#d73027", "#4575b4")) +
-  geom_vline(xintercept = mean(select$score),
-             colour = "grey40",
-             linewidth = 1) +
-  theme_classic() +
-  theme(legend.title = element_blank(),
-        legend.position = "bottom") +
-  labs(x = "Selection score",
-       y = "")
+average = data.frame(market = markets,
+                     average = sapply(markets, function(m) {
+                       1 / length(coef(mod[[m]][["overall"]]))
+                     }))
 
+ggplot(select, aes(x = score, y = reorder(item, score))) +
+  geom_col(width = 0.6, fill = "#2166ac") +
+  geom_vline(data = average,
+             aes(xintercept = average),
+             linetype = "dashed",
+             colour = "grey40") +
+  facet_grid(market ~ scheme, scales = "free_y", space = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Selection score", y = "")
 ```
 
-The selection score indicates that the superior varieties for Nigeria are TMS6, TMEB1, TMS3, and Obasanjo-2, while for Cameroon, the varieties Game Changer, Sape, and Madame exhibit superior performance, exceeding the average as indicated by the grey vertical line. This approach contrasts with the previous analysis based solely on overall preference and the visualization provided by the worth map. By accounting for the heterogeneity of consumer preferences, it facilitates the identification of the best varieties for specific groups and market segments.
+```{r index-text, include=FALSE}
+top_index = function(m, s) {
+  x = select[select$market == m & select$scheme == s, ]
+  x = x[order(-x$score), ]
+  paste(x$item[1:2], collapse = " and ")
+}
+```
+
+With the breeder weights, the top two genotypes are `r top_index("Nigeria", "Breeder weights")` in Nigeria and `r top_index("Cameroon", "Breeder weights")` in Cameroon. With the data weights, they are `r top_index("Nigeria", "Data weights")` in Nigeria and `r top_index("Cameroon", "Data weights")` in Cameroon. Genotypes that rank high under both schemes are robust choices. Genotypes that change rank show where the decision depends on the weights, which is where the product profile matters most.
 
 # Conclusion
 
-This vignette demonstrates a workflow for analyzing consumer preference trial data using the tricot approach. By integrating innovative visualization techniques, we explored the performance of cassava varieties across multiple traits and participant groups in Nigeria and Cameroon. The analysis highlights the utility of worth maps and selection scores in identifying superior varieties for specific contexts.
-
-In this study, we identified TMS6, TMEB1, TMS3, and Obasanjo-2 as top-performing varieties in Nigeria, while Game Changer, Sape, and Madame stood out in Cameroon. The selection index approach further enabled the integration of weighted estimates for traits such as color, stretchability, taste, and overall preference, providing a holistic evaluation of variety performance. This flexible approach allows for customization of weights to align with different stakeholder priorities or objectives.
-
-Additionally, the application of subgroup analysis, using country as a covariate, demonstrated the potential to uncover heterogeneity in preferences and tailor variety recommendations. This method could be extended to more complex groupings, such as those based on cluster analyses or farmer typologies incorporating socio-economic and agroecological variables.
-
-Overall, this vignette underscores the value of combining participatory approaches, advanced statistical models, and visualization tools for robust variety selection. By applying these methods, researchers and practitioners can make informed decisions to improve crop variety adoption and enhance food systems in diverse agricultural contexts.
+Consumer rankings from tricot trials answer a breeding question directly, which clones beat the check on food quality in each target market. The design check comes first, because genotypes tested in different markets cannot be compared in one model. Within each market, reliability against the check, the traits that drive acceptance and the consumer segments give the evidence for advancing clones and for setting the weights of the product profile.
 
 # References
-

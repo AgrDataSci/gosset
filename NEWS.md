@@ -12,6 +12,21 @@ gosset 2.0.1 (2026-11-30)
 * Removes parallel from Imports and methods from Depends. Drops unused 
   imports from methods, `PlackettLuce::freq()` and `partykit::partynode()`.
 
+### VIGNETTES
+
+* The cassava vignette is rewritten around a breeding decision, which 
+  clones to advance for the gari-eba market. The two countries tested 
+  different genotypes, so each market is now analysed on its own, and 
+  the genotypes tested in both are used to compare the markets. The 
+  vignette adds reliability against the check with uncertainty, the 
+  traits that drive acceptance, consumer segments with a Plackett-Luce 
+  tree, and a selection index with breeder or data weights that leaves 
+  overall acceptance out.
+* The common bean vignette downloads CHIRPS from the CHC server, adds a 
+  section on regret across environments, and computes the results 
+  quoted in the text.
+* ClimMobTools is no longer used and is removed from Suggests.
+
 ### DATA
 
 * `cassava` gains four survey variables, `latitude`, `longitude`, 

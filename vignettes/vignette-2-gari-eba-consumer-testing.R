@@ -1,9 +1,8 @@
 ## ----setup, include=FALSE-----------------------------------------------------
-knitr::opts_chunk$set(warning = FALSE, message = FALSE) 
+knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 
 ## ----starting, message = FALSE, eval = TRUE, echo = TRUE----------------------
 library("gosset")
-library("ClimMobTools")
 library("PlackettLuce")
 library("ggplot2")
 library("patchwork")
@@ -12,219 +11,262 @@ data("cassava", package = "gosset")
 
 dat = cassava
 
-head(dat[, 1:11])
+# the columns with the three genotypes each consumer tasted
+pack = c("option_a", "option_b", "option_c")
 
+# the local check
+check = "Obasanjo-2"
 
-## ----select, message = FALSE, eval = TRUE, echo = TRUE------------------------
-keep = unlist(lapply(dat[1:ncol(dat)], function(x) sum(is.na(x))))
+markets = c("Nigeria", "Cameroon")
 
-keep = keep == 0
+## ----design, message = FALSE, eval = TRUE, echo = TRUE------------------------
+design = table(unlist(dat[pack]), rep(dat$country, times = length(pack)))
 
-dat = dat[, keep]
+design
 
-names(dat)
+shared = rownames(design)[rowSums(design > 0) == 2]
 
+shared
 
-## ----traitlist, message = FALSE, eval = TRUE, echo = TRUE---------------------
-# extract list of traits from the data
-trait_list = getTraitList(dat, pattern = c("_pos", "_neg"))
+## ----rank, message = FALSE, eval = TRUE, echo = TRUE--------------------------
+traits = list()
 
-# trait names extracted from the function 
-traits = unlist(lapply(trait_list, function(x) x$trait_label))
+R = list()
 
-# clean trait names and put them title case
-traits = gsub("(^|[[:space:]])([[:alpha:]])", "\\1\\U\\2", traits, perl = TRUE)
+for (m in markets) {
+
+  dat_m = dat[dat$country == m, ]
+
+  # traits with answers in this market
+  tr = sub("_pos$", "", grep("_pos$", names(dat_m), value = TRUE))
+
+  tr = tr[colSums(!is.na(dat_m[paste0(tr, "_pos")])) > 0]
+
+  traits[[m]] = tr
+
+  R[[m]] = lapply(tr, function(t) {
+    rank_tricot(dat_m,
+                items = pack,
+                input = paste0(t, c("_pos", "_neg")),
+                validate.rankings = TRUE)
+  })
+
+  names(R[[m]]) = tr
+
+}
 
 traits
 
-## ----prep, message = FALSE, eval = TRUE, echo = TRUE--------------------------
-pack = c("option_a", "option_b", "option_c")
-
-items = sort(unique(unlist(dat[pack])))
-
-check = "Obasanjo-2"
-
-ov = which(traits %in% "Overall")
-
-
-## ----rank, message = FALSE, eval = TRUE, echo = TRUE--------------------------
-R = lapply(trait_list, function(x) {
-  rank_tricot(dat, 
-              items = pack, 
-              input = x$string,
-              validate.rankings = TRUE)
-})
-
 ## ----plfit, message = FALSE, eval = TRUE, echo = TRUE-------------------------
-mod = lapply(R, PlackettLuce)
-
-plot(mod[[ov]],
-     ref = check,
-     log = TRUE,
-     levels = rev(items))
-
+mod = lapply(R, function(r) lapply(r, PlackettLuce))
 
 ## ----reliability, message = FALSE, eval = TRUE, echo = TRUE-------------------
-rel = reliability(mod[[ov]], ref = check)
+rel = lapply(markets, function(m) {
+  r = reliability(mod[[m]][["overall"]], ref = check)
+  r$market = m
+  r
+})
 
-rel$improvement = round((rel$reliability / 0.5 - 1), 2)
+rel = do.call("rbind", rel)
 
-rel = rel[order(rel$improvement), ]
+rel = rel[rel$item != check, ]
 
-rel$item = factor(rel$item, levels = rel$item)
-
-ggplot(data = rel,
-       aes(x = improvement, 
-           y = item,
-           fill = "white")) +
-  geom_bar(stat = "identity",
-           width = 0.7,
-           position = "dodge", 
-           show.legend = FALSE) +
-  scale_fill_manual(values = "#5aae61") +
-  geom_vline(xintercept = 0,
+ggplot(rel, aes(x = reliability,
+                y = reorder(item, reliability))) +
+  geom_vline(xintercept = 0.5,
              colour = "grey40",
-             linewidth = 1) +
-  theme_classic() +
-  labs(x = "Probability of outperforming the check",
+             linewidth = 0.8) +
+  geom_errorbar(aes(xmin = reliability - reliabilitySE,
+                    xmax = reliability + reliabilitySE),
+                width = 0.2,
+                colour = "grey40") +
+  geom_point(size = 2.5, colour = "#2166ac") +
+  facet_wrap(~ market, scales = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Probability of being preferred over Obasanjo-2",
        y = "")
 
+## ----reliability-text, include=FALSE------------------------------------------
+above = rel[rel$reliability - rel$reliabilitySE > 0.5, ]
 
-## ----worth, message = FALSE, eval = TRUE, echo = TRUE-------------------------
-worth_map(mod, 
-          labels = traits, 
-          labels.order = c("Overall", "Taste", "Stretchability", "Colour"))
-
-## ----llr, message = FALSE, eval = TRUE, echo = TRUE---------------------------
-# by gender
-llr1 = lapply(R, function(x){
-  likelihood_ratio(x, split = dat$gender)
+above_txt = sapply(markets, function(m) {
+  x = as.character(above$item[above$market == m])
+  if (length(x) == 0) return("no genotype")
+  paste(x, collapse = ", ")
 })
 
-llr1 = do.call("rbind", llr1)
+## ----shared, message = FALSE, eval = TRUE, echo = TRUE------------------------
+rel_shared = rel[rel$item %in% shared, ]
 
-llr1$trait = traits
+ggplot(rel_shared, aes(x = reliability, y = market)) +
+  geom_vline(xintercept = 0.5,
+             colour = "grey40",
+             linewidth = 0.8) +
+  geom_errorbar(aes(xmin = reliability - reliabilitySE,
+                    xmax = reliability + reliabilitySE),
+                width = 0.2,
+                colour = "grey40") +
+  geom_point(size = 2.5, colour = "#2166ac") +
+  facet_wrap(~ item, ncol = 1) +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Probability of being preferred over Obasanjo-2",
+       y = "")
 
-llr1
-
-# by country
-llr2 = lapply(R, function(x){
-  likelihood_ratio(x, split = dat$country)
+## ----shared-text, include=FALSE-----------------------------------------------
+best_shared = sapply(markets, function(m) {
+  x = rel_shared[rel_shared$market == m, ]
+  as.character(x$item[which.max(x$reliability)])
 })
 
-llr2 = do.call("rbind", llr2)
-
-llr2$trait = traits
-
-llr2 
-
-
-## ----worth2, message = FALSE, eval = TRUE, echo = TRUE------------------------
-
-# get the slice variable as a vector
-slice = dat$country
-
-# and get the unique values
-slice_lvs = unique(slice)
-
-trait_plot = list()
-
-# order of varieties from best to worst in the full dataset
-items_lvls = rev(names(sort(rank(coef(mod[[ov]], log = FALSE) * -1))))
-
-for (i in seq_along(slice_lvs)) {
-  
-  # fit the model also applying the slice
-  mod_i = lapply(R, function(x) {
-    PlackettLuce(x[slice == slice_lvs[i], ])
+## ----kendall, message = FALSE, eval = TRUE, echo = TRUE-----------------------
+kendall = lapply(markets, function(m) {
+  tr = setdiff(traits[[m]], "overall")
+  k = lapply(tr, function(t) {
+    kendallTau(R[[m]][[t]], R[[m]][["overall"]])
   })
-  
-  # plot the worth map
-  trait_plot[[i]] = worth_map(mod_i,
-                              labels = traits,
-                              labels.order = c("Overall", "Taste", "Stretchability", "Colour"),
-                              items.order = items_lvls)
-  
-}
-
-# plot the two maps using patchwork
-trait_plot[[1]] + trait_plot[[2]] + plot_layout(ncol = 1)
-
-
-## ----kendall1, message = FALSE, eval = TRUE, echo = TRUE----------------------
-
-kendall = lapply(R, function(x){
-  kendallTau(x, R[[ov]])
+  k = do.call("rbind", k)
+  k$trait = tr
+  k$market = m
+  k
 })
 
 kendall = do.call("rbind", kendall)
 
-kendall$trait = traits
+ggplot(kendall, aes(x = kendallTau,
+                    y = reorder(trait, kendallTau))) +
+  geom_col(width = 0.6, fill = "#2166ac") +
+  facet_wrap(~ market, scales = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Kendall tau with overall acceptance",
+       y = "")
 
-kendall
+## ----kendall-text, include=FALSE----------------------------------------------
+top_trait = sapply(markets, function(m) {
+  x = kendall[kendall$market == m, ]
+  x$trait[which.max(x$kendallTau)]
+})
 
+## ----worth, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 7---------
+maps = lapply(markets, function(m) {
+  worth_map(mod[[m]], labels = traits[[m]]) +
+    labs(title = m, x = "", y = "")
+})
 
-## ----kendall2, message = FALSE, eval = TRUE, echo = TRUE----------------------
+maps[[1]] / maps[[2]]
 
-kendall$weights = kendall$kendallTau / sum(kendall$kendallTau)
+## ----tree, message = FALSE, eval = TRUE, echo = TRUE--------------------------
+nga = dat$country == "Nigeria"
 
-# identify the "Overall" trait and apply the penalty
-kendall$weights[ov] = log(1 + kendall$weights[ov])
+G = rank_tricot(dat[nga, ],
+                items = pack,
+                input = c("overall_pos", "overall_neg"),
+                group = TRUE,
+                validate.rankings = TRUE)
 
-# re-normalize weights to ensure they sum to 1
-kendall$weights = kendall$weights / sum(kendall$weights)
+covar = dat[nga, c("gender", "age", "marital_status", "occupation")]
 
-kendall
+covar$gender = factor(covar$gender)
 
+covar$marital_status = factor(covar$marital_status)
 
-## ----selection, message = FALSE, eval = TRUE, echo = TRUE---------------------
+covar$occupation = factor(covar$occupation)
 
-weights = kendall$weights
+pld = cbind(G, covar)
+
+tree = pltree(G ~ gender + age + marital_status + occupation,
+              data = pld,
+              alpha = 0.05,
+              minsize = 50)
+
+tree
+
+## ----tree-text, include=FALSE-------------------------------------------------
+n_nodes = length(partykit::nodeids(tree, terminal = TRUE))
+
+if (n_nodes > 1) {
+  tree_txt = paste0("The tree splits Nigerian consumers into ", n_nodes,
+                    " segments, with the rules ",
+                    paste(node_rules(tree)$rules, collapse = "; "),
+                    ". Each segment ranks the genotypes differently, so a clone can be accepted in one segment and not in another.")
+} else {
+  tree_txt = "The tree finds no split at the 0.05 level. Nigerian consumers rank the genotypes alike across gender, age, marital status and occupation, so one recommendation serves the whole market."
+}
+
+## ----tree-plot, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6-----
+plot(tree, ref = check)
+
+## ----index-weights, message = FALSE, eval = TRUE, echo = TRUE-----------------
+breeder = list(
+  Nigeria = c(taste = 0.30, stretchability = 0.25, mouldability = 0.15,
+              smoothness = 0.15, colour = 0.15),
+  Cameroon = c(taste = 0.30, stretchability = 0.25, firmness = 0.15,
+               odour = 0.15, colour = 0.15)
+)
+
+data_weights = lapply(markets, function(m) {
+  k = kendall[kendall$market == m, ]
+  w = pmax(k$kendallTau, 0)
+  names(w) = k$trait
+  w / sum(w)
+})
+
+names(data_weights) = markets
+
+data_weights
+
+## ----index, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6---------
+selection_score = function(models, w) {
+  items = names(coef(models[["overall"]], log = FALSE))
+  worth = sapply(names(w), function(t) {
+    coef(models[[t]], log = FALSE)[items]
+  })
+  score = as.vector(worth %*% w)
+  data.frame(item = items, score = score)
+}
 
 select = data.frame()
 
-for (i in seq_along(slice_lvs)) {
-  
-  # fit the model
-  mod_i = lapply(R, function(x) {
-    PlackettLuce(x[slice == slice_lvs[i], ])
-  })
-  
-  # extract the coefficients
-  coeffs = lapply(mod_i, function(x) {coefficients(x, log = FALSE)})
-  
-  coeffs = do.call("rbind", coeffs)
-  
-  # apply the weights within the coefficients
-  coeffs = apply(coeffs, 2, function(x) {x * weights})
-  
-  coeffs = colSums(coeffs)
-  
-  # put it in a data.frame
-  select_i = data.frame(item = names(coeffs),
-                        slice = slice_lvs[i],
-                        score = as.vector(coeffs))
-  
-  select = rbind(select, select_i)
-  
-  
+for (m in markets) {
+
+  for (s in c("Breeder weights", "Data weights")) {
+
+    w = if (s == "Breeder weights") breeder[[m]] else data_weights[[m]]
+
+    x = selection_score(mod[[m]], w)
+
+    x$market = m
+
+    x$scheme = s
+
+    select = rbind(select, x)
+
+  }
+
 }
 
-ggplot(data = select,
-       aes(x = score, 
-           y = item,
-           fill = slice)) +
-  geom_bar(stat = "identity",
-           width = 0.7,
-           position = "dodge") +
-  scale_fill_manual(values = c("#d73027", "#4575b4")) +
-  geom_vline(xintercept = mean(select$score),
-             colour = "grey40",
-             linewidth = 1) +
-  theme_classic() +
-  theme(legend.title = element_blank(),
-        legend.position = "bottom") +
-  labs(x = "Selection score",
-       y = "")
+average = data.frame(market = markets,
+                     average = sapply(markets, function(m) {
+                       1 / length(coef(mod[[m]][["overall"]]))
+                     }))
 
+ggplot(select, aes(x = score, y = reorder(item, score))) +
+  geom_col(width = 0.6, fill = "#2166ac") +
+  geom_vline(data = average,
+             aes(xintercept = average),
+             linetype = "dashed",
+             colour = "grey40") +
+  facet_grid(market ~ scheme, scales = "free_y", space = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Selection score", y = "")
+
+## ----index-text, include=FALSE------------------------------------------------
+top_index = function(m, s) {
+  x = select[select$market == m & select$scheme == s, ]
+  x = x[order(-x$score), ]
+  paste(x$item[1:2], collapse = " and ")
+}
 
