@@ -42,7 +42,6 @@ Suggests:
     BradleyTerry2,
     ggrepel,
     climatrends,
-    ClimMobTools,
     chirps,
     gnm,
     knitr,

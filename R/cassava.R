@@ -25,8 +25,9 @@
 #' @keywords dataset
 #' @format A data frame with 1000 records and 31 variables
 #' \describe{
-#'     \item{\code{id}}{The tricot package id. In Nigeria the prefix gives the 
-#'     state of testing ("Osun" or "Benue").}
+#'     \item{\code{id}}{The site id in the tricot data publication, made of 
+#'     the trial id and the package number. Trial 8689c5ca397v was tested in 
+#'     Cameroon, 1a0d475458cv in Osun State and 5bb32037a69v in Benue State.}
 #'     \item{\code{option_a}}{The name of genotype A in the comparison.}
 #'     \item{\code{option_b}}{The name of genotype B in the comparison.}
 #'     \item{\code{option_c}}{The name of genotype C in the comparison.}

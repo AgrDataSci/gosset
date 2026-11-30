@@ -143,6 +143,8 @@ mod = lapply(R, PlackettLuce)
 
 ```
 
+`PlackettLuce()` adds pseudo-rankings by default (`npseudo = 0.5`). They connect all varieties in the comparison network and shrink the estimates slightly towards each other, which is worth reporting with the results.
+
 The `worth_map()` function provides a visual tool to assess and compare variety performance across different traits. The values represented in a worth map are *log-worth* estimates. From a breeder or product developer perspective, the function `worth_map()` is a valuable tool for identifying variety performance across multiple traits and selecting crossing materials.
 
 ```{r worthmap, message=FALSE, eval=TRUE, echo=TRUE}
@@ -166,7 +168,7 @@ dates = c(min(covar[, "planting_date"]),
 chirps = get_chirps(covar[, c("longitude","latitude")], 
                      dates = as.character(dates),
                      as.matrix = TRUE,
-                     server = "ClimateSERV")
+                     server = "CHC")
 ```
 
 ```{r chirps2, message=FALSE, eval=TRUE, echo=FALSE}
@@ -243,9 +245,54 @@ rel
 
 ```
 
-The results show that three varieties marginally outperform Amadeus 77 under drier growing conditions (Rtotal $\leq$ 193.82 mm), while two varieties demonstrate superior yield performance under higher rainfall conditions (Rtotal $>$ 193.82 mm) compared to the reference. This approach is valuable for identifying superior varieties tailored to different target population of environments.
+```{r rel-text, include=FALSE}
+rules = node_rules(tree)
 
-For instance, the variety ALS 0532-6 exhibits weak performance in the overall yield ranking but outperforms all others in the subgroup with higher rainfall conditions. Combining rankings with socio-economic covariates could further enhance the identification of superior varieties for specific market segments, as proposed by Voss et al. (2024) [@Voss2024]
+n_above = sapply(rules$node, function(n) {
+  sum(rel$node == n & rel$item != "Amadeus 77")
+})
+
+rel_txt = paste0(n_above, 
+                 ifelse(n_above == 1, " variety outperforms", " varieties outperform"),
+                 " Amadeus 77 where ", rules$rules, 
+                 collapse = ", and ")
+
+# the best variety in each node and its rank for yield across all farms
+cf = coef(tree, log = FALSE)
+
+best = colnames(cf)[apply(cf, 1, which.max)]
+
+yield_rank = rank(-coef(PlackettLuce(R[[yield]]), log = FALSE))[best]
+
+k = which.max(yield_rank)
+
+if (yield_rank[k] > 1) {
+  best_txt = paste0("For instance, ", best[k], " ranks ", yield_rank[k], 
+                    " of ", ncol(cf), " varieties for yield across all farms, ",
+                    "but it is the best variety where ", 
+                    rules$rules[match(rownames(cf)[k], rules$node)], ".")
+} else {
+  best_txt = paste0(best[k], " is the best variety both across all farms and within the nodes.")
+}
+```
+
+In this tree, `r rel_txt`. This approach helps identify superior varieties for different target populations of environments.
+
+`r best_txt` Combining rankings with socio-economic covariates could further enhance the identification of superior varieties for specific market segments, as proposed by Voss et al. (2024) [@Voss2024].
+
+# Risk across environments
+
+A variety recommended for a region must perform well across the conditions farmers may face. The function `regret()` computes, for each variety, the loss of worth compared with the best variety in each node of the tree, weighting the nodes by their number of farms [@Loomes_1982; @Bleichrodt_2015]. A low regret means a variety rarely falls far behind the best choice, whatever the rainfall.
+
+```{r regret, message=FALSE, eval=TRUE, echo=TRUE}
+set.seed(1206)
+
+reg = regret(tree)
+
+reg[1:5, ]
+```
+
+The variety with the lowest regret is `r reg$items[1]`, the safest choice across the rainfall conditions in this trial. Breeders can set this conservative criterion next to the best variety in each node, depending on how much risk farmers in the target region can take.
 
 # Going beyond yield
 
@@ -260,7 +307,15 @@ compare(Overall, Yield) +
        y = "Difference (Overall appreciation - Yield)")
 ```
 
-The chart reveals no complete agreement between overall appreciation and yield. For instance, variety SX 14825-7-1 exhibits superior performance for overall appreciation compared to yield. By examining the *log-worth* estimates in the worth map, we can argue that the superior performance of this variety is likely influenced by traits such as taste, marketability, and disease resistance. However, these aspects were not captured when assessing yield alone.
+```{r compare-text, include=FALSE}
+items_ov = names(coef(Overall, log = FALSE))
+
+gain = log(coef(Overall, log = FALSE)) - log(coef(Yield, log = FALSE)[items_ov])
+
+best_gain = names(which.max(gain))
+```
+
+The chart reveals no complete agreement between overall appreciation and yield. For instance, `r best_gain` has the largest gain from yield to overall appreciation. The worth map shows which other traits are likely to explain that gain. These aspects are not captured when assessing yield alone.
 
 # Conclusion
 
@@ -270,7 +325,7 @@ Key findings reveal that while yield remains a critical trait, other traits such
 
 The vignette also emphasizes the value of using "overall appreciation" as a comprehensive indicator of variety performance. Comparing this measure with yield alone demonstrated the limitations of focusing exclusively on yield, as traits such as taste and marketability can significantly enhance variety appeal.
 
-Finally, the reliability analysis and tree-based exploration of rainfall effects provide insights for breeding programs and product development. These tools enable researchers and practitioners to identify superior varieties tailored to specific target population of environments and market needs. By combining statistical rigor with participatory approaches, this workflow supports more effective and farmer-centric decision-making in crop improvement.
+Finally, the reliability analysis, the tree-based exploration of rainfall effects and the regret analysis provide insights for breeding programs and product development. These tools enable researchers and practitioners to identify superior varieties tailored to specific target population of environments and market needs. By combining statistical rigor with participatory approaches, this workflow supports more effective and farmer-centric decision-making in crop improvement.
 
 This vignette illustrates how decentralized data, participatory methods, and advanced statistical models can work together to enhance breeding and selection strategies for common bean and other crops.
 
