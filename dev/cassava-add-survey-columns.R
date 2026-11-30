@@ -1,8 +1,8 @@
-# Add four survey variables to the cassava data and fix the Nigerian ids
+# Add four survey variables to the cassava data and use tricot-data ids
 #
 # Adds latitude, longitude, marital_status and occupation to the cassava
-# data, and swaps the Nigerian id prefixes so they give the state of
-# testing. Released in gosset 2.0.1.
+# data, and replaces id with the site id of the tricot data publication.
+# Released in gosset 2.0.1.
 #
 # Sources
 # tricot data publication, doi:10.5281/zenodo.17112491, CC0 1.0
@@ -26,26 +26,42 @@ cassava = cassava[, 1:27]
 
 # .........................................
 # .........................................
+# Source data ####
+# replication data of the study, fixed to one commit
+# rows are in the same order as cassava, with the ids of gosset 2.0.0
+url = paste0("https://raw.githubusercontent.com/AgrDataSci/",
+             "rtbfoods-consumer-testing/",
+             "f6180d833a984e7e15ce44a19ad37cf45039d2cf/",
+             "data/cassava-tricot-data.csv")
+
+src = read.csv(url, stringsAsFactors = FALSE, na.strings = c("NA", ""))
+
+stopifnot(identical(src$country, cassava$country),
+          identical(as.integer(src$age), as.integer(cassava$age)))
+
+# .........................................
+# .........................................
 # Ids ####
-# The Nigerian prefixes were swapped at data collection. tricot-data shows
-# the ClimMob project coded "nigeria_benue" ran in Osun State and the one
-# coded "nigeria_osun" ran in Benue State. Prefixes now give the state.
-# Restore the prefixes of 2.0.0 first, so the script works on either version
-swap = function(x) {
-  osun = grepl("^Osun-", x)
-  benue = grepl("^Benue-", x)
-  x[osun] = sub("^Osun-", "Benue-", x[osun])
-  x[benue] = sub("^Benue-", "Osun-", x[benue])
-  x
-}
+# tricot-data site ids are the trial id and the package number
+# the Nigerian prefixes of 2.0.0 were swapped at data collection
+# tricot-data shows the ClimMob project coded "nigeria_benue" ran in 
+# Osun State (trial 1a0d475458cv) and "nigeria_osun" in Benue State 
+# (trial 5bb32037a69v)
+trials = c(Benue = "1a0d475458cv", 
+           Osun = "5bb32037a69v",
+           Cameroon = "8689c5ca397v")
 
-if (ncol(packaged) == 31) {
-  cassava$id = swap(cassava$id)
-}
+old_id = as.character(src$id)
 
-old_id = cassava$id
+nga = src$country == "Nigeria"
 
-cassava$id = swap(cassava$id)
+prefix = ifelse(nga, sub("-pkg.*", "", old_id), "Cameroon")
+
+number = ifelse(nga, sub(".*-pkg", "", old_id), old_id)
+
+cassava$id = paste(trials[prefix], number, sep = "-")
+
+stopifnot(!anyDuplicated(cassava$id))
 
 # .........................................
 # .........................................
@@ -53,10 +69,6 @@ cassava$id = swap(cassava$id)
 # from tricot-data, rounded to two decimals to protect participants
 # they give the place of testing, shared by the participants tested there
 tricot = "https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/data/cassava/"
-
-trials = c(Osun = "1a0d475458cv",
-           Benue = "5bb32037a69v",
-           Cameroon = "8689c5ca397v")
 
 files = c("cassava-NGA-1a0d475458cv.json",
           "cassava-NGA-5bb32037a69v.json",
@@ -68,16 +80,7 @@ sites = lapply(paste0(tricot, files), function(x) {
 
 sites = do.call("rbind", sites)
 
-# site id is the trial id plus the package number
-nga = cassava$country == "Nigeria"
-
-state = ifelse(nga, sub("-pkg.*", "", cassava$id), "Cameroon")
-
-number = ifelse(nga, sub(".*-pkg", "", cassava$id), cassava$id)
-
-site_id = paste(trials[state], number, sep = "-")
-
-i = match(site_id, sites$site_id)
+i = match(cassava$id, sites$site_id)
 
 stopifnot(!anyNA(i), identical(as.integer(sites$age[i]), as.integer(cassava$age)))
 
@@ -86,24 +89,14 @@ latitude = sites$latitude[i]
 longitude = sites$longitude[i]
 
 # Osun State lies west of 6 E and Benue State east of 7.5 E
-stopifnot(all(longitude[state == "Osun"] < 6),
-          all(longitude[state == "Benue"] > 7.5))
+stopifnot(all(longitude[grepl("^1a0d475458cv-", cassava$id)] < 6),
+          all(longitude[grepl("^5bb32037a69v-", cassava$id)] > 7.5))
 
 # .........................................
 # .........................................
 # Survey variables ####
 # marital status and occupation are not in tricot-data
-# they come from the replication data of the study, fixed to one commit
-url = paste0("https://raw.githubusercontent.com/AgrDataSci/",
-             "rtbfoods-consumer-testing/",
-             "f6180d833a984e7e15ce44a19ad37cf45039d2cf/",
-             "data/cassava-tricot-data.csv")
-
-src = read.csv(url, stringsAsFactors = FALSE, na.strings = c("NA", ""))
-
-# records are in the same order, with the ids of 2.0.0
-stopifnot(identical(as.character(src$id), old_id))
-stopifnot(identical(src$country, cassava$country))
+# they come from the replication data of the study
 
 # marital status was recorded in Nigeria only
 marital_status = src$marital_status

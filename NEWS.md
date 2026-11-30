@@ -18,11 +18,13 @@ gosset 2.0.1 (2026-11-30)
   `marital_status` and `occupation`. They come after the 27 existing 
   columns, so code that selects columns by name or by position runs 
   without edits. Suggested by Lily Clements (IDEMS International).
-* The Nigerian `id` prefixes were swapped at data collection. Records 
-  starting with "Osun" were tested in Benue State and those starting 
-  with "Benue" in Osun State. The prefixes now give the state of 
-  testing, and the package numbers are unchanged. Code that splits the 
-  data by the `id` prefix gives the other state from this version on.
+* `id` now holds the site id of the tricot data publication, the trial 
+  id followed by the package number. For example "Benue-pkg1" becomes 
+  "1a0d475458cv-1" and Cameroon "1" becomes "8689c5ca397v-1". Code that 
+  splits the data by the old `id` prefix needs the trial id instead.
+* The old Nigerian prefixes were swapped at data collection. Records 
+  starting with "Benue" were tested in Osun State (trial 1a0d475458cv) 
+  and those starting with "Osun" in Benue State (trial 5bb32037a69v).
 * `cassava` now comes from the tricot data publication 
   (doi:10.5281/zenodo.17112491) and is dedicated to the public domain 
   under CC0 1.0. Coordinates are rounded to two decimals, as published 

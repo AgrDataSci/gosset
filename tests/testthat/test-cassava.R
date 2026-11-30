@@ -38,10 +38,15 @@ test_that("coordinates fall inside the country and state of each record", {
   expect_true(all(cassava$latitude[cam] > 3.5 & cassava$latitude[cam] < 5.2))
   expect_true(all(cassava$longitude[cam] > 9.3 & cassava$longitude[cam] < 10.6))
   
-  # the id prefix gives the Nigerian state of testing
+  # ids are tricot-data site ids, trial id then package number
+  expect_true(all(grepl("^(8689c5ca397v|1a0d475458cv|5bb32037a69v)-[0-9]+$", 
+                        cassava$id)))
+  expect_false(anyDuplicated(cassava$id) > 0)
+  expect_true(all(grepl("^8689c5ca397v-", cassava$id[cam])))
+  
   # Osun State lies west of 6 E and Benue State east of 7.5 E
-  osun = grepl("^Osun-", cassava$id)
-  benue = grepl("^Benue-", cassava$id)
+  osun = grepl("^1a0d475458cv-", cassava$id)
+  benue = grepl("^5bb32037a69v-", cassava$id)
   expect_equal(sum(osun), 300L)
   expect_equal(sum(benue), 300L)
   expect_true(all(cassava$longitude[osun] < 6))
