@@ -273,25 +273,6 @@ references:
   year: '2025'
   doi: 10.32614/CRAN.package.climatrends
 - type: software
-  title: 'ClimMobTools: API Client for the ''ClimMob'' Platform'
-  notes: Suggests
-  url: https://agrdatasci.github.io/ClimMobTools/
-  repository: https://CRAN.R-project.org/package=ClimMobTools
-  authors:
-  - family-names: Sousa
-    given-names: Kauê
-    name-particle: de
-    email: desousa.kaue@gmail.com
-    orcid: https://orcid.org/0000-0002-7571-7845
-  - family-names: Etten
-    given-names: Jacob
-    name-particle: van
-    orcid: https://orcid.org/0000-0001-7554-2558
-  - family-names: Madriz
-    given-names: Brandon
-  year: '2025'
-  doi: 10.32614/CRAN.package.ClimMobTools
-- type: software
   title: 'chirps: Access Climate Hazards Center Datasets'
   notes: Suggests
   url: https://docs.ropensci.org/chirps/
