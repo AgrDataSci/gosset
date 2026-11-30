@@ -98,18 +98,6 @@ references:
   doi: 10.32614/R.manuals
   version: '>= 3.5.0'
 - type: software
-  title: 'R: A Language and Environment for Statistical Computing'
-  notes: Depends
-  authors:
-  - name: R Core Team
-    website: https://ror.org/02zz1nj61
-  institution:
-    name: R Foundation for Statistical Computing
-    website: https://ror.org/05qewa988
-    address: Vienna, Austria
-  year: '2026'
-  doi: 10.32614/R.manuals
-- type: software
   title: 'ggplot2: Create Elegant Data Visualisations Using the Grammar of Graphics'
   notes: Imports
   url: https://ggplot2.tidyverse.org
