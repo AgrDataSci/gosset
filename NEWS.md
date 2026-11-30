@@ -9,8 +9,8 @@ gosset 2.0.1 (2026-11-30)
 
 ### INTERNAL
 
-* Removes parallel from Imports. Drops unused imports from methods, 
-  `PlackettLuce::freq()` and `partykit::partynode()`.
+* Removes parallel from Imports and methods from Depends. Drops unused 
+  imports from methods, `PlackettLuce::freq()` and `partykit::partynode()`.
 
 ### DATA
 

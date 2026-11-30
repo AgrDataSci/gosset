@@ -181,11 +181,6 @@
     },
     "2": {
       "@type": "SoftwareApplication",
-      "identifier": "methods",
-      "name": "methods"
-    },
-    "3": {
-      "@type": "SoftwareApplication",
       "identifier": "ggplot2",
       "name": "ggplot2",
       "provider": {
@@ -197,7 +192,7 @@
       "sameAs": "https://CRAN.R-project.org/package=ggplot2",
       "version": ">= 3.4.0"
     },
-    "4": {
+    "3": {
       "@type": "SoftwareApplication",
       "identifier": "partykit",
       "name": "partykit",
@@ -209,7 +204,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=partykit"
     },
-    "5": {
+    "4": {
       "@type": "SoftwareApplication",
       "identifier": "PlackettLuce",
       "name": "PlackettLuce",
@@ -221,7 +216,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=PlackettLuce"
     },
-    "6": {
+    "5": {
       "@type": "SoftwareApplication",
       "identifier": "psychotools",
       "name": "psychotools",
@@ -233,7 +228,7 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=psychotools"
     },
-    "7": {
+    "6": {
       "@type": "SoftwareApplication",
       "identifier": "qvcalc",
       "name": "qvcalc",
@@ -245,17 +240,17 @@
       },
       "sameAs": "https://CRAN.R-project.org/package=qvcalc"
     },
-    "8": {
+    "7": {
       "@type": "SoftwareApplication",
       "identifier": "stats",
       "name": "stats"
     },
-    "9": {
+    "8": {
       "@type": "SoftwareApplication",
       "identifier": "utils",
       "name": "utils"
     },
-    "10": {
+    "9": {
       "@type": "SoftwareApplication",
       "identifier": "patchwork",
       "name": "patchwork",
