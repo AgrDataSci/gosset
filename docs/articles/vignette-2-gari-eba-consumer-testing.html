@@ -120,8 +120,9 @@ the tricot data publication, with the trial ids given in
 <code><a href="../reference/cassava.html">?cassava</a></code>.</p>
 <p>The workflow has five steps. We first check the trial design, then
 compare clones with the check in each market. We then look at the traits
-that drive acceptance, test for consumer segments within a market, and
-combine the traits in a selection index.</p>
+that drive acceptance and test for consumer segments within a market.
+Finally, we select clones against the target product profiles of the
+breeding programme, published in GloMIP.</p>
 </div>
 <div class="section level2">
 <h2 id="the-trial-design">The trial design<a class="anchor" aria-label="anchor" href="#the-trial-design"></a>
@@ -293,10 +294,11 @@ by side.</p>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Probability of being preferred over Obasanjo-2"</span>,</span>
 <span>       y <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
 <p><img src="vignette-2-gari-eba-consumer-testing_files/figure-html/shared-1.png" width="700"></p>
-<p>Among the shared genotypes, the most accepted is TMS3 in Nigeria and
-Game Changer in Cameroon. Where the markets disagree, a breeding
-programme serving both needs separate product profiles, or separate
-recommendations, for each market.</p>
+<p>In Nigeria, no shared genotype beats Obasanjo-2. In Cameroon, Game
+Changer beats Obasanjo-2. The markets disagree on Game Changer,
+preferred over the check in one market and not in the other. A breeding
+programme serving both markets needs separate product profiles, or
+separate recommendations, for each.</p>
 </div>
 <div class="section level2">
 <h2 id="which-traits-drive-acceptance">Which traits drive acceptance?<a class="anchor" aria-label="anchor" href="#which-traits-drive-acceptance"></a>
@@ -406,47 +408,172 @@ Segments that persist across seasons are candidates for market segments
 in a breeding programme.</p>
 </div>
 <div class="section level2">
-<h2 id="selection-index">Selection index<a class="anchor" aria-label="anchor" href="#selection-index"></a>
+<h2 id="selection-with-a-target-product-profile">Selection with a target product profile<a class="anchor" aria-label="anchor" href="#selection-with-a-target-product-profile"></a>
 </h2>
-<p>A selection index combines the quality traits into one score per
-genotype. Each trait gets a weight, and the score is the weighted sum of
-the worth of the genotype in each trait. Worth sums to one within each
-trait, so a score above one divided by the number of genotypes (the
-dashed line) means the genotype does better than the average genotype in
-that market.</p>
-<p>The weights should come from the product profile of the breeding
-programme. We compare two ways of setting them. The breeder weights
-below are an example only, to be replaced by those of your product
-profile. The data weights use the Kendall correlation of each trait with
-overall acceptance, with negative values set to zero. Overall acceptance
-itself is left out of the index, because it already summarises the other
-traits.</p>
+<p>Breeding programmes record what each market needs in target product
+profiles (TPPs). In CGIAR and its national partners, these profiles are
+published in the Global Market Intelligence Platform (GloMIP) <span class="citation">[9]</span>. Each trait of a profile has a requirement
+level and a target. “Essential: Improve” traits must beat the check,
+“Essential: Maintain” traits must be at least as good as the check, and
+“Nice to Have” traits add value without being required.</p>
+<p>The gari-eba trials match two processing profiles of the
+International Institute of Tropical Agriculture (IITA), TPP00599 for
+white cassava for processing in West Africa (Nigeria) and TPP00600 for
+Central Africa (Cameroon). Both list eba colour, eba texture and taste
+among their quality traits. We map the traits that consumers ranked onto
+the traits of each profile. The texture traits of the tricot trials all
+map onto “Eba Texture”, and odour is not part of the Cameroon
+profile.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">breeder</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  Nigeria <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>taste <span class="op">=</span> <span class="fl">0.30</span>, stretchability <span class="op">=</span> <span class="fl">0.25</span>, mouldability <span class="op">=</span> <span class="fl">0.15</span>,</span>
-<span>              smoothness <span class="op">=</span> <span class="fl">0.15</span>, colour <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span>,</span>
-<span>  Cameroon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>taste <span class="op">=</span> <span class="fl">0.30</span>, stretchability <span class="op">=</span> <span class="fl">0.25</span>, firmness <span class="op">=</span> <span class="fl">0.15</span>,</span>
-<span>               odour <span class="op">=</span> <span class="fl">0.15</span>, colour <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># requirement levels of the profile traits, GloMIP, retrieved 30 November 2026</span></span>
+<span><span class="co"># TPP00599 (Nigeria) and TPP00600 (Cameroon)</span></span>
+<span><span class="va">tpp</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  market <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">markets</span>, each <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  trait <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"colour"</span>, <span class="st">"smoothness"</span>, <span class="st">"mouldability"</span>, <span class="st">"stretchability"</span>, <span class="st">"taste"</span>,</span>
+<span>            <span class="st">"colour"</span>, <span class="st">"firmness"</span>, <span class="st">"stretchability"</span>, <span class="st">"taste"</span>, <span class="st">"odour"</span><span class="op">)</span>,</span>
+<span>  tpp_trait <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Eba Color"</span>, <span class="st">"Eba Texture"</span>, <span class="st">"Eba Texture"</span>, <span class="st">"Eba Texture"</span>, <span class="st">"Taste"</span>,</span>
+<span>                <span class="st">"Eba Color"</span>, <span class="st">"Eba Texture"</span>, <span class="st">"Eba Texture"</span>, <span class="st">"Taste"</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>  requirement <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"Essential: Maintain"</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">"Nice to Have"</span>,</span>
+<span>                  <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"Essential: Maintain"</span>, <span class="fl">4</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The profiles set requirement levels but no economic weights, so the
+selection takes two steps.</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Gate.</strong> Essential traits are pass or fail. A clone
+fails when it is clearly worse than the check on any essential trait,
+that is when its probability of being preferred over Obasanjo-2 stays
+below 0.5 by more than one quasi-standard error.</li>
+<li>
+<strong>Rank.</strong> The clones that pass are ranked with an index
+whose weights follow the requirement levels, 3 for “Essential: Improve”,
+2 for “Essential: Maintain” and 1 for “Nice to Have”. When several
+tricot traits map onto one profile trait, they share its weight.</li>
+</ol>
+<p>The weights of step 2 are a rule of this vignette, not values from
+GloMIP. Replace them with economic weights when the breeding programme
+has them.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gate</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="va">markets</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  </span>
+<span>  <span class="va">essential</span> <span class="op">=</span> <span class="va">tpp</span><span class="op">$</span><span class="va">trait</span><span class="op">[</span><span class="va">tpp</span><span class="op">$</span><span class="va">market</span> <span class="op">==</span> <span class="va">m</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"^Essential"</span>, <span class="va">tpp</span><span class="op">$</span><span class="va">requirement</span><span class="op">)</span><span class="op">]</span></span>
+<span>  </span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">t</span> <span class="kw">in</span> <span class="va">essential</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    </span>
+<span>    <span class="va">r</span> <span class="op">=</span> <span class="fu"><a href="../reference/reliability.html">reliability</a></span><span class="op">(</span><span class="va">mod</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">t</span><span class="op">]</span><span class="op">]</span>, ref <span class="op">=</span> <span class="va">check</span><span class="op">)</span></span>
+<span>    </span>
+<span>    <span class="va">r</span> <span class="op">=</span> <span class="va">r</span><span class="op">[</span><span class="va">r</span><span class="op">$</span><span class="va">item</span> <span class="op">!=</span> <span class="va">check</span>, <span class="op">]</span></span>
+<span>    </span>
+<span>    <span class="va">gate</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">gate</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>market <span class="op">=</span> <span class="va">m</span>,</span>
+<span>                                  trait <span class="op">=</span> <span class="va">t</span>,</span>
+<span>                                  item <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">item</span><span class="op">)</span>,</span>
+<span>                                  reliability <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">reliability</span>,</span>
+<span>                                  worse <span class="op">=</span> <span class="va">r</span><span class="op">$</span><span class="va">reliability</span> <span class="op">+</span> <span class="va">r</span><span class="op">$</span><span class="va">reliabilitySE</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span>    </span>
+<span>  <span class="op">}</span></span>
+<span>  </span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">gate</span><span class="op">[</span><span class="va">gate</span><span class="op">$</span><span class="va">worse</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">##      market          trait         item reliability worse</span></span>
+<span><span class="co">## 2   Nigeria         colour         TMS1   0.3640075  TRUE</span></span>
+<span><span class="co">## 3   Nigeria         colour Game Changer   0.4404372  TRUE</span></span>
+<span><span class="co">## 5   Nigeria         colour        TMEB2   0.3830909  TRUE</span></span>
+<span><span class="co">## 6   Nigeria         colour         Akpu   0.2004093  TRUE</span></span>
+<span><span class="co">## 7   Nigeria         colour         TMS2   0.2310127  TRUE</span></span>
+<span><span class="co">## 10  Nigeria     smoothness         TMS3   0.4306460  TRUE</span></span>
+<span><span class="co">## 12  Nigeria     smoothness Game Changer   0.4148406  TRUE</span></span>
+<span><span class="co">## 14  Nigeria     smoothness        TMEB2   0.3366812  TRUE</span></span>
+<span><span class="co">## 15  Nigeria     smoothness         Akpu   0.3003557  TRUE</span></span>
+<span><span class="co">## 16  Nigeria     smoothness         TMS2   0.3329491  TRUE</span></span>
+<span><span class="co">## 19  Nigeria   mouldability         TMS3   0.4629950  TRUE</span></span>
+<span><span class="co">## 20  Nigeria   mouldability         TMS1   0.4105054  TRUE</span></span>
+<span><span class="co">## 21  Nigeria   mouldability Game Changer   0.3983001  TRUE</span></span>
+<span><span class="co">## 23  Nigeria   mouldability        TMEB2   0.3546427  TRUE</span></span>
+<span><span class="co">## 24  Nigeria   mouldability         Akpu   0.3280368  TRUE</span></span>
+<span><span class="co">## 25  Nigeria   mouldability         TMS2   0.3245429  TRUE</span></span>
+<span><span class="co">## 27  Nigeria   mouldability        TMEB1   0.4439805  TRUE</span></span>
+<span><span class="co">## 29  Nigeria stretchability         TMS1   0.4630460  TRUE</span></span>
+<span><span class="co">## 30  Nigeria stretchability Game Changer   0.4677552  TRUE</span></span>
+<span><span class="co">## 37 Cameroon         colour         TMS1   0.2183511  TRUE</span></span>
+<span><span class="co">## 38 Cameroon         colour       TMSIBA   0.3893608  TRUE</span></span>
+<span><span class="co">## 41 Cameroon         colour         TMS2   0.3520253  TRUE</span></span>
+<span><span class="co">## 42 Cameroon         colour         TMS3   0.3881424  TRUE</span></span>
+<span><span class="co">## 44 Cameroon       firmness         TMS1   0.3620708  TRUE</span></span>
+<span><span class="co">## 45 Cameroon       firmness       TMSIBA   0.4310833  TRUE</span></span>
+<span><span class="co">## 48 Cameroon       firmness         TMS2   0.4483215  TRUE</span></span>
+<span><span class="co">## 51 Cameroon stretchability         TMS1   0.3087935  TRUE</span></span>
+<span><span class="co">## 52 Cameroon stretchability       TMSIBA   0.4318159  TRUE</span></span>
+<span><span class="co">## 55 Cameroon stretchability         TMS2   0.4342885  TRUE</span></span>
+<span><span class="co">## 58 Cameroon          taste         TMS1   0.3333058  TRUE</span></span>
+<span><span class="co">## 59 Cameroon          taste       TMSIBA   0.4409745  TRUE</span></span>
+<span><span class="co">## 62 Cameroon          taste         TMS2   0.4685124  TRUE</span></span></code></pre>
+<p>In Nigeria, Akpu (colour and smoothness and mouldability), Game
+Changer (colour and smoothness and mouldability and stretchability),
+TMEB1 (mouldability), TMEB2 (colour and smoothness and mouldability),
+TMS1 (colour and mouldability and stretchability), TMS2 (colour and
+smoothness and mouldability), TMS3 (smoothness and mouldability) fall
+below the check and leave the selection. In Cameroon, TMS1 (colour and
+firmness and stretchability and taste), TMS2 (colour and firmness and
+stretchability and taste), TMS3 (colour), TMSIBA (colour and firmness
+and stretchability and taste) fall below the check and leave the
+selection.</p>
+<p>We then compute the profile weights and, for comparison, the data
+weights from the Kendall correlations above. The data weights show how
+consumers themselves weigh each trait when they make their overall
+choice.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tier</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Essential: Improve"</span> <span class="op">=</span> <span class="fl">3</span>, <span class="st">"Essential: Maintain"</span> <span class="op">=</span> <span class="fl">2</span>, <span class="st">"Nice to Have"</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tpp</span><span class="op">$</span><span class="va">tier</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">tpp</span><span class="op">$</span><span class="va">requirement</span><span class="op">)</span>, <span class="fl">0</span>, <span class="va">tier</span><span class="op">[</span><span class="va">tpp</span><span class="op">$</span><span class="va">requirement</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># tricot traits that map onto the same profile trait share its weight</span></span>
+<span><span class="va">key</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">tpp</span><span class="op">$</span><span class="va">market</span>, <span class="va">tpp</span><span class="op">$</span><span class="va">tpp_trait</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tpp</span><span class="op">$</span><span class="va">weight</span> <span class="op">=</span> <span class="va">tpp</span><span class="op">$</span><span class="va">tier</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">tpp</span><span class="op">$</span><span class="va">tier</span>, <span class="va">key</span>, FUN <span class="op">=</span> <span class="va">length</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tpp</span><span class="op">$</span><span class="va">weight</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">tpp</span><span class="op">$</span><span class="va">weight</span>, <span class="va">tpp</span><span class="op">$</span><span class="va">market</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">profile_weights</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">markets</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">=</span> <span class="va">tpp</span><span class="op">[</span><span class="va">tpp</span><span class="op">$</span><span class="va">market</span> <span class="op">==</span> <span class="va">m</span>, <span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">weight</span>, <span class="va">x</span><span class="op">$</span><span class="va">trait</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">data_weights</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">markets</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">k</span> <span class="op">=</span> <span class="va">kendall</span><span class="op">[</span><span class="va">kendall</span><span class="op">$</span><span class="va">market</span> <span class="op">==</span> <span class="va">m</span>, <span class="op">]</span></span>
 <span>  <span class="va">w</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">k</span><span class="op">$</span><span class="va">kendallTau</span>, <span class="fl">0</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">=</span> <span class="va">k</span><span class="op">$</span><span class="va">trait</span></span>
-<span>  <span class="va">w</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">w</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span>, <span class="va">k</span><span class="op">$</span><span class="va">trait</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data_weights</span><span class="op">)</span> <span class="op">=</span> <span class="va">markets</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">profile_weights</span><span class="op">)</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">data_weights</span><span class="op">)</span> <span class="op">=</span> <span class="va">markets</span></span>
 <span></span>
-<span><span class="va">data_weights</span></span></code></pre></div>
-<pre><code><span><span class="co">## $Nigeria</span></span>
-<span><span class="co">##         colour     smoothness   mouldability stretchability          taste </span></span>
-<span><span class="co">##      0.1957028      0.2018334      0.2129496      0.1011125      0.2884017 </span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## $Cameroon</span></span>
-<span><span class="co">##         colour stretchability          taste          odour       firmness </span></span>
-<span><span class="co">##      0.1632363      0.1965933      0.2299503      0.1916253      0.2185947</span></span></code></pre>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<span><span class="va">weights</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="st">"rbind"</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">markets</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>market <span class="op">=</span> <span class="va">m</span>,</span>
+<span>             trait <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">profile_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>             profile <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">profile_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>             data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">data_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">profile_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">weights</span><span class="op">)</span> <span class="op">=</span> <span class="cn">NULL</span></span>
+<span></span>
+<span><span class="va">weights</span></span></code></pre></div>
+<pre><code><span><span class="co">##      market          trait profile data</span></span>
+<span><span class="co">## 1   Nigeria         colour    0.40 0.20</span></span>
+<span><span class="co">## 2   Nigeria     smoothness    0.13 0.20</span></span>
+<span><span class="co">## 3   Nigeria   mouldability    0.13 0.21</span></span>
+<span><span class="co">## 4   Nigeria stretchability    0.13 0.10</span></span>
+<span><span class="co">## 5   Nigeria          taste    0.20 0.29</span></span>
+<span><span class="co">## 6  Cameroon         colour    0.33 0.16</span></span>
+<span><span class="co">## 7  Cameroon       firmness    0.17 0.22</span></span>
+<span><span class="co">## 8  Cameroon stretchability    0.17 0.20</span></span>
+<span><span class="co">## 9  Cameroon          taste    0.33 0.23</span></span>
+<span><span class="co">## 10 Cameroon          odour    0.00 0.19</span></span></code></pre>
+<p>Consumers weigh taste in Nigeria and odour in Cameroon more than the
+profiles do. Gaps like these are evidence to bring back to the breeding
+team when the profile is revised.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">selection_score</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">models</span>, <span class="va">w</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">items</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="st">"overall"</span><span class="op">]</span><span class="op">]</span>, log <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="va">worth</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">{</span></span>
@@ -459,45 +586,61 @@ traits.</p>
 <span><span class="va">select</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="va">markets</span><span class="op">)</span> <span class="op">{</span></span>
-<span></span>
-<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">s</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Breeder weights"</span>, <span class="st">"Data weights"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span></span>
-<span>    <span class="va">w</span> <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">s</span> <span class="op">==</span> <span class="st">"Breeder weights"</span><span class="op">)</span> <span class="va">breeder</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="va">data_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span></span>
-<span></span>
+<span>  </span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">s</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Profile weights"</span>, <span class="st">"Data weights"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    </span>
+<span>    <span class="va">w</span> <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">s</span> <span class="op">==</span> <span class="st">"Profile weights"</span><span class="op">)</span> <span class="va">profile_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span> <span class="kw">else</span> <span class="va">data_weights</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span></span>
+<span>    </span>
 <span>    <span class="va">x</span> <span class="op">=</span> <span class="fu">selection_score</span><span class="op">(</span><span class="va">mod</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span>, <span class="va">w</span><span class="op">)</span></span>
-<span></span>
+<span>    </span>
 <span>    <span class="va">x</span><span class="op">$</span><span class="va">market</span> <span class="op">=</span> <span class="va">m</span></span>
-<span></span>
+<span>    </span>
 <span>    <span class="va">x</span><span class="op">$</span><span class="va">scheme</span> <span class="op">=</span> <span class="va">s</span></span>
-<span></span>
+<span>    </span>
 <span>    <span class="va">select</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">select</span>, <span class="va">x</span><span class="op">)</span></span>
-<span></span>
+<span>    </span>
 <span>  <span class="op">}</span></span>
-<span></span>
+<span>  </span>
 <span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">failed</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">gate</span><span class="op">$</span><span class="va">market</span>, <span class="va">gate</span><span class="op">$</span><span class="va">item</span><span class="op">)</span><span class="op">[</span><span class="va">gate</span><span class="op">$</span><span class="va">worse</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">select</span><span class="op">$</span><span class="va">gate</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">select</span><span class="op">$</span><span class="va">market</span>, <span class="va">select</span><span class="op">$</span><span class="va">item</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">failed</span>, </span>
+<span>                     <span class="st">"Worse than the check"</span>, </span>
+<span>                     <span class="st">"Passes the gate"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">average</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>market <span class="op">=</span> <span class="va">markets</span>,</span>
 <span>                     average <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">markets</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
 <span>                       <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span><span class="op">[[</span><span class="va">m</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"overall"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span>                     <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">select</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">score</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">item</span>, <span class="va">score</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.6</span>, fill <span class="op">=</span> <span class="st">"#2166ac"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">average</span>,</span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">select</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">score</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">item</span>, <span class="va">score</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">gate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_vline</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">average</span>, </span>
 <span>             <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">average</span><span class="op">)</span>,</span>
 <span>             linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
 <span>             colour <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_grid.html" class="external-link">facet_grid</a></span><span class="op">(</span><span class="va">market</span> <span class="op">~</span> <span class="va">scheme</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, space <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_fill_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Passes the gate"</span> <span class="op">=</span> <span class="st">"#2166ac"</span>,</span>
+<span>                               <span class="st">"Worse than the check"</span> <span class="op">=</span> <span class="st">"grey75"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Selection score"</span>, y <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>panel.grid.minor <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_blank</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Selection score"</span>, y <span class="op">=</span> <span class="st">""</span>, fill <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
 <p><img src="vignette-2-gari-eba-consumer-testing_files/figure-html/index-1.png" width="700"></p>
-<p>With the breeder weights, the top two genotypes are TMS6 and TMEB1 in
-Nigeria and Game Changer and Sape in Cameroon. With the data weights,
-they are TMS6 and TMEB1 in Nigeria and Game Changer and Sape in
-Cameroon. Genotypes that rank high under both schemes are robust
-choices. Genotypes that change rank show where the decision depends on
-the weights, which is where the product profile matters most.</p>
+<p>With the profile weights, in Nigeria TMS6, TMEB3 score above
+Obasanjo-2, and in Cameroon Game Changer, Sape, Madame score above
+Obasanjo-2. With the data weights, in Nigeria TMS6 scores above
+Obasanjo-2, and in Cameroon Game Changer, Sape, Madame score above
+Obasanjo-2. Clones that pass the gate and score above the check under
+both weightings are the strongest candidates to advance on food quality.
+Clones whose rank depends on the weights show where the decision rests
+on the product profile.</p>
+<p>The quality traits in these profiles are all “maintain” traits, so
+consumer acceptance works as a gate. The improvement targets of the
+profiles, such as dry matter, product conversion rate and fresh yield,
+come from on-station and on-farm trials, and the gate and index above
+can be combined with them in the final selection.</p>
 </div>
 <div class="section level2">
 <h2 id="conclusion">Conclusion<a class="anchor" aria-label="anchor" href="#conclusion"></a>
@@ -507,8 +650,10 @@ directly, which clones beat the check on food quality in each target
 market. The design check comes first, because genotypes tested in
 different markets cannot be compared in one model. Within each market,
 reliability against the check, the traits that drive acceptance and the
-consumer segments give the evidence for advancing clones and for setting
-the weights of the product profile.</p>
+consumer segments give the evidence for advancing clones. Linking the
+rankings to the target product profiles in GloMIP turns this evidence
+into a selection decision, and the comparison of profile and data
+weights feeds consumer evidence back into the profiles.</p>
 </div>
 <div class="section level2">
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -574,6 +719,12 @@ Cultivars Based on the Probability of Outperforming a Check.
 <div class="csl-right-inline">Kendall, M.G.; Smith, B.B. The Problem of m
 Rankings. <em>The Annals of Mathematical Statistics</em>
 <strong>1939</strong>, <em>10</em>, 275–287.</div>
+</div>
+<div id="ref-GloMIP2026" class="csl-entry">
+<div class="csl-left-margin">9. </div>
+<div class="csl-right-inline">CGIAR <a href="https://glomip.cgiar.org/target-product-profiles" class="external-link">Global Market
+Intelligence Platform (<span>GloMIP</span>), Target Product Profiles
+TPP00599 and TPP00600</a> 2026.</div>
 </div>
 </div>
 </div>
