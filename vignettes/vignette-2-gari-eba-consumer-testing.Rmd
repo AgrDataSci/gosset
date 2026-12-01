@@ -26,7 +26,7 @@ Food quality is part of the product profile of a cassava (*Manihot esculenta* Cr
 
 The `cassava` data come from consumer tests run by the International Institute of Tropical Agriculture (IITA) under the RTBFoods project in 2022, using the tricot approach [@deSousa2024]. In total, 1,000 consumers in Nigeria and Cameroon each tasted eba from three of 13 cassava genotypes and ranked them as best and worst for overall acceptance and for several quality traits [@Olaosebikan2023; @EmmanuelAlamu2023]. The data are also part of the tricot data publication, with the trial ids given in `?cassava`.
 
-The workflow has five steps. We first check the trial design, then compare clones with the check in each market. We then look at the traits that drive acceptance, test for consumer segments within a market, and combine the traits in a selection index.
+The workflow has five steps. We first check the trial design, then compare clones with the check in each market. We then look at the traits that drive acceptance and test for consumer segments within a market. Finally, we select clones against the target product profiles of the breeding programme, published in GloMIP.
 
 # The trial design
 
@@ -173,13 +173,36 @@ ggplot(rel_shared, aes(x = reliability, y = market)) +
 ```
 
 ```{r shared-text, include=FALSE}
-best_shared = sapply(markets, function(m) {
+# a genotype beats the check when its bar stays above 0.5
+shared_txt = sapply(markets, function(m) {
   x = rel_shared[rel_shared$market == m, ]
-  as.character(x$item[which.max(x$reliability)])
+  above = as.character(x$item[x$reliability - x$reliabilitySE > 0.5])
+  if (length(above) == 0) {
+    return(paste0("In ", m, ", no shared genotype beats Obasanjo-2."))
+  }
+  paste0("In ", m, ", ", paste(above, collapse = " and "), 
+         ifelse(length(above) == 1, " beats", " beat"), " Obasanjo-2.")
 })
+
+# genotypes preferred over the check in one market and not in the other
+side = tapply(rel_shared$reliability > 0.5, 
+              list(as.character(rel_shared$item), rel_shared$market), 
+              identity)
+
+flip = rownames(side)[side[, "Nigeria"] != side[, "Cameroon"]]
+
+if (length(flip) > 0) {
+  flip_txt = paste0("The markets disagree on ", paste(flip, collapse = " and "), 
+                    ", preferred over the check in one market and not in the other. ",
+                    "A breeding programme serving both markets needs separate ",
+                    "product profiles, or separate recommendations, for each.")
+} else {
+  flip_txt = paste0("The shared genotypes stand on the same side of the check in ",
+                    "both markets, so the two markets agree on these genotypes.")
+}
 ```
 
-Among the shared genotypes, the most accepted is `r best_shared[["Nigeria"]]` in Nigeria and `r best_shared[["Cameroon"]]` in Cameroon. Where the markets disagree, a breeding programme serving both needs separate product profiles, or separate recommendations, for each market.
+`r paste(shared_txt, collapse = " ")` `r flip_txt`
 
 # Which traits drive acceptance?
 
@@ -281,31 +304,120 @@ plot(tree, ref = check)
 
 The same model can take any covariate collected with the rankings, such as the processing role of the consumer or the location of testing. Segments that persist across seasons are candidates for market segments in a breeding programme.
 
-# Selection index
+# Selection with a target product profile
 
-A selection index combines the quality traits into one score per genotype. Each trait gets a weight, and the score is the weighted sum of the worth of the genotype in each trait. Worth sums to one within each trait, so a score above one divided by the number of genotypes (the dashed line) means the genotype does better than the average genotype in that market.
+Breeding programmes record what each market needs in target product profiles (TPPs). In CGIAR and its national partners, these profiles are published in the Global Market Intelligence Platform (GloMIP) [@GloMIP2026]. Each trait of a profile has a requirement level and a target. "Essential: Improve" traits must beat the check, "Essential: Maintain" traits must be at least as good as the check, and "Nice to Have" traits add value without being required.
 
-The weights should come from the product profile of the breeding programme. We compare two ways of setting them. The breeder weights below are an example only, to be replaced by those of your product profile. The data weights use the Kendall correlation of each trait with overall acceptance, with negative values set to zero. Overall acceptance itself is left out of the index, because it already summarises the other traits.
+The gari-eba trials match two processing profiles of the International Institute of Tropical Agriculture (IITA), TPP00599 for white cassava for processing in West Africa (Nigeria) and TPP00600 for Central Africa (Cameroon). Both list eba colour, eba texture and taste among their quality traits. We map the traits that consumers ranked onto the traits of each profile. The texture traits of the tricot trials all map onto "Eba Texture", and odour is not part of the Cameroon profile.
+
+``` {r tpp, message = FALSE, eval = TRUE, echo = TRUE}
+# requirement levels of the profile traits, GloMIP, retrieved 30 November 2026
+# TPP00599 (Nigeria) and TPP00600 (Cameroon)
+tpp = data.frame(
+  market = rep(markets, each = 5),
+  trait = c("colour", "smoothness", "mouldability", "stretchability", "taste",
+            "colour", "firmness", "stretchability", "taste", "odour"),
+  tpp_trait = c("Eba Color", "Eba Texture", "Eba Texture", "Eba Texture", "Taste",
+                "Eba Color", "Eba Texture", "Eba Texture", "Taste", NA),
+  requirement = c(rep("Essential: Maintain", 4), "Nice to Have",
+                  rep("Essential: Maintain", 4), NA)
+)
+```
+
+The profiles set requirement levels but no economic weights, so the selection takes two steps. 
+
+1. **Gate.** Essential traits are pass or fail. A clone fails when it is clearly worse than the check on any essential trait, that is when its probability of being preferred over Obasanjo-2 stays below 0.5 by more than one quasi-standard error.
+2. **Rank.** The clones that pass are ranked with an index whose weights follow the requirement levels, 3 for "Essential: Improve", 2 for "Essential: Maintain" and 1 for "Nice to Have". When several tricot traits map onto one profile trait, they share its weight.
+
+The weights of step 2 are a rule of this vignette, not values from GloMIP. Replace them with economic weights when the breeding programme has them.
+
+``` {r gate, message = FALSE, eval = TRUE, echo = TRUE}
+gate = data.frame()
+
+for (m in markets) {
+  
+  essential = tpp$trait[tpp$market == m & grepl("^Essential", tpp$requirement)]
+  
+  for (t in essential) {
+    
+    r = reliability(mod[[m]][[t]], ref = check)
+    
+    r = r[r$item != check, ]
+    
+    gate = rbind(gate, data.frame(market = m,
+                                  trait = t,
+                                  item = as.character(r$item),
+                                  reliability = r$reliability,
+                                  worse = r$reliability + r$reliabilitySE < 0.5))
+    
+  }
+  
+}
+
+gate[gate$worse, ]
+```
+
+```{r gate-text, include=FALSE}
+gate_txt = sapply(markets, function(m) {
+  x = gate[gate$market == m & gate$worse, ]
+  if (nrow(x) == 0) return(paste0("In ", m, ", all clones pass the gate."))
+  by_item = tapply(x$trait, x$item, paste, collapse = " and ")
+  paste0("In ", m, ", ", 
+         paste0(names(by_item), " (", by_item, ")", collapse = ", "),
+         ifelse(length(by_item) == 1, " falls", " fall"), 
+         " below the check and leave the selection.")
+})
+```
+
+`r paste(gate_txt, collapse = " ")`
+
+We then compute the profile weights and, for comparison, the data weights from the Kendall correlations above. The data weights show how consumers themselves weigh each trait when they make their overall choice.
 
 ``` {r index-weights, message = FALSE, eval = TRUE, echo = TRUE}
-breeder = list(
-  Nigeria = c(taste = 0.30, stretchability = 0.25, mouldability = 0.15,
-              smoothness = 0.15, colour = 0.15),
-  Cameroon = c(taste = 0.30, stretchability = 0.25, firmness = 0.15,
-               odour = 0.15, colour = 0.15)
-)
+tier = c("Essential: Improve" = 3, "Essential: Maintain" = 2, "Nice to Have" = 1)
+
+tpp$tier = ifelse(is.na(tpp$requirement), 0, tier[tpp$requirement])
+
+# tricot traits that map onto the same profile trait share its weight
+key = paste(tpp$market, tpp$tpp_trait)
+
+tpp$weight = tpp$tier / ave(tpp$tier, key, FUN = length)
+
+tpp$weight = ave(tpp$weight, tpp$market, FUN = function(x) x / sum(x))
+
+profile_weights = lapply(markets, function(m) {
+  x = tpp[tpp$market == m, ]
+  setNames(x$weight, x$trait)
+})
 
 data_weights = lapply(markets, function(m) {
   k = kendall[kendall$market == m, ]
   w = pmax(k$kendallTau, 0)
-  names(w) = k$trait
-  w / sum(w)
+  setNames(w / sum(w), k$trait)
 })
 
-names(data_weights) = markets
+names(profile_weights) = names(data_weights) = markets
 
-data_weights
+weights = do.call("rbind", lapply(markets, function(m) {
+  data.frame(market = m,
+             trait = names(profile_weights[[m]]),
+             profile = round(profile_weights[[m]], 2),
+             data = round(data_weights[[m]][names(profile_weights[[m]])], 2))
+}))
+
+rownames(weights) = NULL
+
+weights
 ```
+
+```{r weights-text, include=FALSE}
+gap_txt = sapply(markets, function(m) {
+  x = weights[weights$market == m, ]
+  x$trait[which.max(x$data - x$profile)]
+})
+```
+
+Consumers weigh `r gap_txt[["Nigeria"]]` in Nigeria and `r gap_txt[["Cameroon"]]` in Cameroon more than the profiles do. Gaps like these are evidence to bring back to the breeding team when the profile is revised.
 
 ``` {r index, message = FALSE, eval = TRUE, echo = TRUE, fig.height = 6}
 selection_score = function(models, w) {
@@ -320,52 +432,72 @@ selection_score = function(models, w) {
 select = data.frame()
 
 for (m in markets) {
-
-  for (s in c("Breeder weights", "Data weights")) {
-
-    w = if (s == "Breeder weights") breeder[[m]] else data_weights[[m]]
-
+  
+  for (s in c("Profile weights", "Data weights")) {
+    
+    w = if (s == "Profile weights") profile_weights[[m]] else data_weights[[m]]
+    
     x = selection_score(mod[[m]], w)
-
+    
     x$market = m
-
+    
     x$scheme = s
-
+    
     select = rbind(select, x)
-
+    
   }
-
+  
 }
+
+failed = paste(gate$market, gate$item)[gate$worse]
+
+select$gate = ifelse(paste(select$market, select$item) %in% failed, 
+                     "Worse than the check", 
+                     "Passes the gate")
 
 average = data.frame(market = markets,
                      average = sapply(markets, function(m) {
                        1 / length(coef(mod[[m]][["overall"]]))
                      }))
 
-ggplot(select, aes(x = score, y = reorder(item, score))) +
-  geom_col(width = 0.6, fill = "#2166ac") +
-  geom_vline(data = average,
+ggplot(select, aes(x = score, y = reorder(item, score), fill = gate)) +
+  geom_col(width = 0.6) +
+  geom_vline(data = average, 
              aes(xintercept = average),
              linetype = "dashed",
              colour = "grey40") +
   facet_grid(market ~ scheme, scales = "free_y", space = "free_y") +
+  scale_fill_manual(values = c("Passes the gate" = "#2166ac",
+                               "Worse than the check" = "grey75")) +
   theme_bw() +
-  theme(panel.grid.minor = element_blank()) +
-  labs(x = "Selection score", y = "")
+  theme(panel.grid.minor = element_blank(),
+        legend.position = "bottom") +
+  labs(x = "Selection score", y = "", fill = "")
 ```
 
 ```{r index-text, include=FALSE}
-top_index = function(m, s) {
-  x = select[select$market == m & select$scheme == s, ]
+decide = function(m, s) {
+  x = select[select$market == m & select$scheme == s & 
+               select$gate == "Passes the gate", ]
+  ck = x$score[x$item == check]
+  x = x[x$item != check, ]
   x = x[order(-x$score), ]
-  paste(x$item[1:2], collapse = " and ")
+  above = x$item[x$score > ck]
+  if (length(above) == 0) {
+    return(paste0("in ", m, " no clone that passes the gate scores above Obasanjo-2"))
+  }
+  paste0("in ", m, " ", paste(above, collapse = ", "), 
+         ifelse(length(above) == 1, " scores", " score"), 
+         " above Obasanjo-2")
 }
 ```
 
-With the breeder weights, the top two genotypes are `r top_index("Nigeria", "Breeder weights")` in Nigeria and `r top_index("Cameroon", "Breeder weights")` in Cameroon. With the data weights, they are `r top_index("Nigeria", "Data weights")` in Nigeria and `r top_index("Cameroon", "Data weights")` in Cameroon. Genotypes that rank high under both schemes are robust choices. Genotypes that change rank show where the decision depends on the weights, which is where the product profile matters most.
+With the profile weights, `r decide("Nigeria", "Profile weights")`, and `r decide("Cameroon", "Profile weights")`. With the data weights, `r decide("Nigeria", "Data weights")`, and `r decide("Cameroon", "Data weights")`. Clones that pass the gate and score above the check under both weightings are the strongest candidates to advance on food quality. Clones whose rank depends on the weights show where the decision rests on the product profile.
+
+The quality traits in these profiles are all "maintain" traits, so consumer acceptance works as a gate. The improvement targets of the profiles, such as dry matter, product conversion rate and fresh yield, come from on-station and on-farm trials, and the gate and index above can be combined with them in the final selection.
 
 # Conclusion
 
-Consumer rankings from tricot trials answer a breeding question directly, which clones beat the check on food quality in each target market. The design check comes first, because genotypes tested in different markets cannot be compared in one model. Within each market, reliability against the check, the traits that drive acceptance and the consumer segments give the evidence for advancing clones and for setting the weights of the product profile.
+Consumer rankings from tricot trials answer a breeding question directly, which clones beat the check on food quality in each target market. The design check comes first, because genotypes tested in different markets cannot be compared in one model. Within each market, reliability against the check, the traits that drive acceptance and the consumer segments give the evidence for advancing clones. Linking the rankings to the target product profiles in GloMIP turns this evidence into a selection decision, and the comparison of profile and data weights feeds consumer evidence back into the profiles.
 
 # References

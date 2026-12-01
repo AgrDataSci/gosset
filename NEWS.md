@@ -20,8 +20,11 @@ gosset 2.0.1 (2026-11-30)
   the genotypes tested in both are used to compare the markets. The 
   vignette adds reliability against the check with uncertainty, the 
   traits that drive acceptance, consumer segments with a Plackett-Luce 
-  tree, and a selection index with breeder or data weights that leaves 
-  overall acceptance out.
+  tree, and a selection against the IITA target product profiles for 
+  processing cassava in GloMIP (TPP00599 and TPP00600). Essential traits 
+  act as a gate against the check, and the clones that pass are ranked 
+  with weights from the profile requirement levels, compared with 
+  weights from the consumer data.
 * The common bean vignette downloads CHIRPS from the CHC server, adds a 
   section on regret across environments, and computes the results 
   quoted in the text.
