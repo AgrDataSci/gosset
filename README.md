@@ -117,3 +117,5 @@ Get citation information in R with `citation(package = "gosset")`, or use **Cite
 * License: MIT.
 * You are welcome to contribute to *gosset*. Please read the [contribution guidelines](CONTRIBUTING.md).
 * The *gosset* project is released with a [Contributor Code of Conduct](CODE_OF_CONDUCT.md). By participating in it you agree to abide by its terms.
+
+
