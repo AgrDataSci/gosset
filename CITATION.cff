@@ -272,7 +272,7 @@ references:
     name-particle: de
     email: desousa.kaue@gmail.com
     orcid: https://orcid.org/0000-0002-7571-7845
-  year: '2025'
+  year: '2026'
   doi: 10.32614/CRAN.package.climatrends
 - type: software
   title: 'chirps: Access Climate Hazards Center Datasets'
