@@ -50,22 +50,24 @@ preferred-citation:
     name-particle: de
     email: desousa.kaue@gmail.com
     orcid: https://orcid.org/0000-0002-7571-7845
-  - family-names: Etten
-    given-names: Jacob
-    name-particle: van
-    orcid: https://orcid.org/0000-0001-7554-2558
   - family-names: Brown
     given-names: David
     orcid: https://orcid.org/0000-0003-2859-1618
   - family-names: Steinke
     given-names: Jonathan
     orcid: https://orcid.org/0000-0001-5742-702X
+  - family-names: Etten
+    given-names: Jacob
+    name-particle: van
+    orcid: https://orcid.org/0000-0001-7554-2558
   doi: 10.1016/j.softx.2023.101402
   url: https://doi.org/10.1016/j.softx.2023.101402
   year: '2023'
   publisher:
     name: Elsevier BV
   journal: SoftwareX
+  volume: '22'
+  start: '101402'
 repository: https://CRAN.R-project.org/package=gosset
 repository-code: https://github.com/agrdatasci/gosset
 url: https://agrdatasci.github.io/gosset/

@@ -5,10 +5,12 @@ bibentry(bibtype = "Article",
   year = "2023",
   publisher = "{Elsevier BV}",
   author = c(person("Kauê", "de Sousa"), 
-    person("Jacob","van Etten"),
     person("David", "Brown"),
-    person("Jonathan", "Steinke")),
+    person("Jonathan", "Steinke"),
+    person("Jacob","van Etten")),
   journal = "{SoftwareX}",
+  volume = "22",
+  pages = "101402",
   textVersion = "de Sousa K, Brown D, Steinke J, van Etten J (2023) gosset: An R package for analysis and synthesis of ranking data in agricultural experimentation. SoftwareX 22:101402. doi:10.1016/j.softx.2023.101402")
   
   

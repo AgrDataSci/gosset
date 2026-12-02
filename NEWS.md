@@ -9,6 +9,9 @@ gosset 2.0.1 (2026-12-02)
 
 ### INTERNAL
 
+* `citation("gosset")` lists the authors of the SoftwareX paper in the 
+  published order (de Sousa, Brown, Steinke, van Etten) and adds the 
+  volume and article number. Adds `.zenodo.json` for the Zenodo archive.
 * Removes parallel from Imports and methods from Depends. Drops unused 
   imports from methods, `PlackettLuce::freq()` and `partykit::partynode()`.
 
