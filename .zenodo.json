@@ -73,5 +73,12 @@
   "references": [
     "de Sousa K, Brown D, Steinke J, van Etten J (2023). gosset: An R package for analysis and synthesis of ranking data in agricultural experimentation. SoftwareX, 22, 101402. https://doi.org/10.1016/j.softx.2023.101402",
     "van Etten J, et al. (2019). First experiences with a novel farmer citizen science approach: crowdsourcing participatory variety selection through on-farm triadic comparisons of technologies (tricot). Experimental Agriculture, 55(S1), 275-296. https://doi.org/10.1017/S0014479716000739"
+  ],
+  "contributors": [
+    {
+      "name": "Dumble, Sam",
+      "affiliation": "Statistics for Sustainable Development (Stats4SD)",
+      "type": "Other"
+    }
   ]
 }
