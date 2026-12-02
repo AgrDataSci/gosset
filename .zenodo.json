@@ -1,0 +1,74 @@
+{
+  "upload_type": "software",
+  "title": "gosset: Tools for Data Analysis in Experimental Agriculture",
+  "version": "2.0.1",
+  "publication_date": "2026-12-02",
+  "description": "<p>Methods to analyse experimental agriculture data, from data synthesis to model selection and visualisation, with a focus on ranking data from decentralised on-farm trials with the tricot approach (triadic comparison of technology options). Includes tools to build rankings, fit and cross-validate Plackett-Luce models and trees, compare traits with Kendall's tau, and summarise results as worth, regret and preference indices.</p><p>The package is named after W.S. Gosset aka 'Student', a pioneer of modern statistics in small sample experimental design and analysis.</p><p>Version 2.0.1 makes kendallTau_permute() run on Windows and single-core machines, drops unused imports, and rewrites the cassava and common bean vignettes. The cassava data now come from the tricot data publication (doi:10.5281/zenodo.17112491) under CC0 1.0, with four new survey variables and new site ids. See NEWS.md for details.</p>",
+  "creators": [
+    {
+      "name": "de Sousa, Kauê",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0002-7571-7845"
+    },
+    {
+      "name": "van Etten, Jacob",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0001-7554-2558"
+    },
+    {
+      "name": "Brown, David",
+      "orcid": "0000-0003-2859-1618"
+    },
+    {
+      "name": "Steinke, Jonathan",
+      "orcid": "0000-0001-5742-702X"
+    },
+    {
+      "name": "van Heerwaarden, Joost",
+      "orcid": "0000-0002-4959-3914"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "R",
+    "agriculture",
+    "citizen science",
+    "crowdsourcing",
+    "on-farm trials",
+    "Plackett-Luce",
+    "ranking data",
+    "tricot"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.softx.2023.101402",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://agrdatasci.github.io/gosset/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.32614/CRAN.package.gosset",
+      "relation": "isVariantFormOf",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.17112491",
+      "relation": "references",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    }
+  ],
+  "references": [
+    "de Sousa K, Brown D, Steinke J, van Etten J (2023). gosset: An R package for analysis and synthesis of ranking data in agricultural experimentation. SoftwareX, 22, 101402. https://doi.org/10.1016/j.softx.2023.101402",
+    "van Etten J, et al. (2019). First experiences with a novel farmer citizen science approach: crowdsourcing participatory variety selection through on-farm triadic comparisons of technologies (tricot). Experimental Agriculture, 55(S1), 275-296. https://doi.org/10.1017/S0014479716000739"
+  ]
+}
