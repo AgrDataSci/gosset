@@ -12,7 +12,9 @@ Authors@R: c(person("Kauê", "de Sousa",
         person("Jonathan", "Steinke", role = c("aut"),
         comment = c(ORCID = "0000-0001-5742-702X")),
         person("Joost", "van Heerwaarden", role = c("aut"),
-        comment = c(ORCID = "0000-0002-4959-3914")))
+        comment = c(ORCID = "0000-0002-4959-3914")),
+        person("Sam", "Dumble", role = c("ctb"),
+        comment = "Statistics for Sustainable Development (Stats4SD), original author of multcompPL() and the analysis of deviance"))
 URL: https://agrdatasci.github.io/gosset/
 BugReports: https://github.com/agrdatasci/gosset/issues
 Description: Methods to analyse experimental agriculture data, 

@@ -627,6 +627,9 @@ top_items = function(x, top = 5) {
 }
 
 
+# Multiple comparisons of Plackett-Luce estimates with quasi-variances and
+# group letters. Original code by Sam Dumble (Stats4SD), written in 2019
+# for the first automated ClimMob reports.
 #' @rdname multcompPL
 #' @noRd
 multcompPL = function(mod,

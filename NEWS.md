@@ -1,3 +1,12 @@
+gosset (development version)
+=========================
+
+### INTERNAL
+
+* Sam Dumble (Stats4SD) is credited as contributor. He wrote the original
+  code of the internal `multcompPL()` and of `anova()` for Plackett-Luce
+  models in 2019, for the first automated ClimMob reports.
+
 gosset 2.0.1 (2026-12-02)
 =========================
 

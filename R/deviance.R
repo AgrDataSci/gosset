@@ -1,3 +1,5 @@
+# Analysis of deviance against the null model. Original code by Sam Dumble
+# (Stats4SD), written in 2019 for the first automated ClimMob reports.
 #' @method anova PlackettLuce
 #' @importFrom stats anova pchisq
 #' @rdname likelihood_ratio
