@@ -20,6 +20,26 @@ abstract: Methods to analyse experimental agriculture data, from data synthesis 
   trees, compare traits with Kendall's tau, and summarise results as worth, regret
   and preference indices. The package is named after W.S. Gosset aka 'Student', a
   pioneer of modern statistics in small sample experimental design and analysis.
+authors:
+- family-names: Sousa
+  given-names: Kauê
+  name-particle: de
+  email: desousa.kaue@gmail.com
+  orcid: https://orcid.org/0000-0002-7571-7845
+- family-names: Etten
+  given-names: Jacob
+  name-particle: van
+  orcid: https://orcid.org/0000-0001-7554-2558
+- family-names: Brown
+  given-names: David
+  orcid: https://orcid.org/0000-0003-2859-1618
+- family-names: Steinke
+  given-names: Jonathan
+  orcid: https://orcid.org/0000-0001-5742-702X
+- family-names: Heerwaarden
+  given-names: Joost
+  name-particle: van
+  orcid: https://orcid.org/0000-0002-4959-3914
 preferred-citation:
   type: article
   title: 'gosset: An R Package for Analysis and Synthesis of Ranking Data in Agricultural
@@ -28,13 +48,18 @@ preferred-citation:
   - family-names: Sousa
     given-names: Kauê
     name-particle: de
+    email: desousa.kaue@gmail.com
+    orcid: https://orcid.org/0000-0002-7571-7845
   - family-names: Brown
     given-names: David
+    orcid: https://orcid.org/0000-0003-2859-1618
   - family-names: Steinke
     given-names: Jonathan
+    orcid: https://orcid.org/0000-0001-5742-702X
   - family-names: Etten
     given-names: Jacob
     name-particle: van
+    orcid: https://orcid.org/0000-0001-7554-2558
   doi: 10.1016/j.softx.2023.101402
   url: https://doi.org/10.1016/j.softx.2023.101402
   year: '2023'
@@ -46,6 +71,12 @@ preferred-citation:
 repository: https://CRAN.R-project.org/package=gosset
 repository-code: https://github.com/agrdatasci/gosset
 url: https://agrdatasci.github.io/gosset/
+contact:
+- family-names: Sousa
+  given-names: Kauê
+  name-particle: de
+  email: desousa.kaue@gmail.com
+  orcid: https://orcid.org/0000-0002-7571-7845
 keywords:
 - agriculture
 - citizen-science
@@ -145,6 +176,7 @@ references:
 - type: software
   title: 'psychotools: Psychometric Modeling Infrastructure'
   notes: Imports
+  url: https://zeileis.codeberg.page/psychotools/
   repository: https://CRAN.R-project.org/package=psychotools
   authors:
   - family-names: Zeileis
