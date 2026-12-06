@@ -82,8 +82,10 @@ kendallTau_permute = function(x, y, split, n.permutations = 500) {
       abs(tau1 - tau2)
     })
     
-    # P-value
-    p_value = mean(permuted_diffs >= observed_diff)
+    # P-value. Kendall's tau takes discrete values, so permuted differences
+    # often equal the observed one but can round just below it. The 
+    # tolerance keeps those ties in the count, as >= intends
+    p_value = mean(permuted_diffs >= observed_diff - sqrt(.Machine$double.eps))
     
     list(observed_diff = observed_diff, p_value = p_value)
   }

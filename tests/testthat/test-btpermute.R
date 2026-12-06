@@ -32,3 +32,14 @@ test_that("btpermute() indexes items by factor level, including items that never
   m2 = fit(contests[sample(nrow(contests)), ])
   expect_equal(stats::deviance(m2$model), stats::deviance(m1$model))
 })
+
+test_that("btpermute() runs with a single predictor (issue #50)", {
+  skip_if_not_installed("BradleyTerry2")
+  skip_on_cran()
+  data("kenyachoice", package = "gosset")
+  set.seed(1)
+  noise = data.frame(n1 = runif(nrow(kenyachoice$predictors)))
+  mod = suppressWarnings(suppressMessages(
+    btpermute(kenyachoice$contests, noise, n.iterations = 5, seed = 2)))
+  expect_s3_class(mod, "gosset_btpermute")
+})

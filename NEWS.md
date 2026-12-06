@@ -38,6 +38,19 @@ These fixes come from issue #48, found while porting gosset to Python
 * `regret(tree, bootstrap = FALSE)` runs. It dropped the covariance matrix 
   and then asked qvcalc for quasi-variances, which need it. Only the 
   point estimates are used now.
+* Fixes from issue #50, found in the same port.
+  * `btpermute()` runs with a single predictor. Subsetting `predictors` 
+    dropped the data frame to a vector and setting its row names failed.
+  * `kendallTau_permute()` counts permutations whose difference in tau 
+    equals the observed one. Tau takes discrete values, so such ties are 
+    common, and those that rounded just below the observed value were 
+    dropped from the `>=` count. P-values can rise.
+  * `AIC()` and `deviance()` of a gnm model on `newdata` keep the 
+    dispersion of the training fit for gaussian, Gamma and inverse 
+    gaussian families. It was estimated from the residuals of `newdata`, 
+    which refits part of the model on the test fold. Held-out AIC with 
+    `Temp ~ Wind` on `airquality` changes by 1 to 2.5 per fold. Poisson 
+    and binomial models are unchanged.
 
 ### INTERNAL
 
