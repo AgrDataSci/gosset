@@ -278,36 +278,44 @@ crossvalidation = function(formula,
   # if model is pltree take the kendall correlation
   if (model == "pltree") {
     
-    # observed rankings in each held-out test set
+    # observed rankings in each held-out test set, with the participant 
+    # (group) behind each ranking. Subsetting a grouped_rankings returns 
+    # the rankings group by group, so the rankings that additional.rank 
+    # adds for a participant sit next to that participant's main ranking
     R_pl = all.vars(formula)[[1]]
     
-    R_pl = lapply(test, function(x) {
+    obs = lapply(test, function(x) {
       
       x = x[, R_pl]
       
-      x[1:length(x), , as.grouped_rankings = FALSE]
+      g = x[seq_along(x)]
+      
+      list(rankings = x[seq_along(x), , as.grouped_rankings = FALSE],
+           group = attr(g, "index"))
       
     })
     
     # predictions for the held-out test set from the model fitted on the
-    # training set, so that Kendall's tau is an out-of-sample measure
-    preds = mapply(function(X, Y) {
-      predict(X, newdata = Y)
-    }, X = mod, Y = test, SIMPLIFY = FALSE)
-    
-    # when additional rankings are added to place the local item 
-    # we should rescale the matrix in predictions
-    rescale = nrow(R_pl[[1]]) / nrow(preds[[1]]) == 4
-    
-    if (rescale) {
+    # training set, so that Kendall's tau is an out-of-sample measure.
+    # predict() gives one row per participant, so each ranking is paired 
+    # with the prediction of its own participant
+    preds = mapply(function(X, Y, O) {
       
-      preds = lapply(preds, function(x) {
-        
-        x = rbind(x, x, x, x)
-        
-      })
+      p = predict(X, newdata = Y)
       
-    }
+      p = p[O$group, , drop = FALSE]
+      
+      # match the item order of the observed rankings
+      if (setequal(colnames(p), colnames(O$rankings)) &&
+          !is.null(colnames(p))) {
+        p = p[, colnames(O$rankings), drop = FALSE]
+      }
+      
+      p
+      
+    }, X = mod, Y = test, O = obs, SIMPLIFY = FALSE)
+    
+    R_pl = lapply(obs, function(x) x$rankings)
     
     KT = mapply(function(X, Y) {
       

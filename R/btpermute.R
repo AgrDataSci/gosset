@@ -102,17 +102,20 @@ btpermute <- function(contests = NULL,
   }
   
   # check if players are factors with same level
-  items <- unique(contests$Item1)
-  items2 <- unique(contests$Item2)
-  
-  not_factor <- any(levels(items) != levels(items2))
-  
+  not_factor <- !identical(levels(contests$Item1), levels(contests$Item2))
+
   if (isTRUE(not_factor)) {
     stop("'player1' and 'player2' should be factors with the same levels\n")
   }
   
+  # one entry per item, in the order of the factor levels, because
+  # items[..] in the BTm formula indexes this vector by the factor codes
+  # of player1 and player2. unique(contests$Item1) missed items that never
+  # play first and followed the order of first appearance
+  items = factor(levels(contests$Item1), levels = levels(contests$Item1))
+
   dat <- list()
-  dat[[1]] <- contests 
+  dat[[1]] <- contests
   dat[[2]] <- predictors
   dat[[3]] <- as.data.frame(diag(length(items)))
   
@@ -328,18 +331,25 @@ btpermute <- function(contests = NULL,
     selectedCovariates[l] <- origVarnames[match(Covariates[l], allVars)]
   }
   
-  selected <- selectedCovariates[-which(selectedCovariates == "Permuted variable")]
+  # x[-which(...)] drops everything when nothing matches, so select 
+  # with a logical index
+  selected <- selectedCovariates[selectedCovariates != "Permuted variable"]
   
-  message("Selected ", toString(selected), "\n")
-  
-  finalmodel <- stats::as.formula(paste(BTmformula[match(selected, origVarnames)], 
-                                        collapse = " + "))
-  
-  
-  repl <- match(selected, origVarnames)
-  finalcall <- deparse(finalmodel, width.cutoff = 500)
-  for(i in seq_along(repl)) {
-    finalcall <- gsub(paste0("Var",repl[i]), selected[i], finalcall)
+  if (length(selected) == 0) {
+    message("No variable selected, a permuted variable came first\n")
+    # the Bradley-Terry model without covariates
+    finalcall <- "~.."
+  } else {
+    message("Selected ", toString(selected), "\n")
+    
+    finalmodel <- stats::as.formula(paste(BTmformula[match(selected, origVarnames)], 
+                                          collapse = " + "))
+    
+    repl <- match(selected, origVarnames)
+    finalcall <- deparse(finalmodel, width.cutoff = 500)
+    for(i in seq_along(repl)) {
+      finalcall <- gsub(paste0("Var",repl[i]), selected[i], finalcall)
+    }
   }
   
   finalmodel <- stats::as.formula(finalcall)

@@ -124,8 +124,16 @@ pseudoR2.pltree = function(object, newdata = NULL, ...){
     n = dim(newdata)[[1]]
     
     LL = deviance(object, newdata = newdata, ...) / -2
-    
-    LLNull =  partykit::node_party(object)$info$object$null.loglik 
+
+    # null log-likelihood of the rankings in newdata, so that LL and LLNull
+    # describe the same sample. The root node of the tree holds the
+    # training data. null.loglik excludes the pseudo-rankings and does
+    # not depend on the fit, so no iterations are needed
+    Y = all.vars(stats::formula(object))[1]
+
+    LLNull = suppressWarnings(
+      PlackettLuce::PlackettLuce(newdata[[Y]], maxit = 0)
+    )$null.loglik
     
     pR2 = .getpseudoR2(LLNull, LL, n)
     
