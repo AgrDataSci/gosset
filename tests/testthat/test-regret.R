@@ -54,3 +54,22 @@ test_that("invalid node weights are rejected", {
   expect_error(regret(coeffs, values = "estimate", items = "items", group = "node",
                       node.weights = c("3" = -1, "10" = 1), bootstrap = FALSE))
 })
+
+test_that("regret() of a tree runs without bootstrap (issue #48)", {
+  skip_on_cran()
+  skip_if_not_installed("PlackettLuce")
+  suppressPackageStartupMessages(library(PlackettLuce))
+  data("beans", package = "PlackettLuce")
+  G = rank_tricot(data = beans, items = c(1:3), input = c(4:5),
+                  group = TRUE)
+  d = cbind(G, beans)
+  tree = pltree(G ~ maxTN, data = d, alpha = 0.1, minsize = 100)
+  r = regret(tree, bootstrap = FALSE)
+  expect_true(all(is.finite(r$worth)))
+  expect_true(all(r$worst_regret >= 0))
+  # the point estimates are the worth of each node, as in the bootstrap path
+  w = lapply(partykit::nodeids(tree, terminal = TRUE), function(i) {
+    psychotools::itempar(tree[[i]]$node$info$object, log = FALSE)
+  })
+  expect_equal(sort(r$items), sort(names(w[[1]])))
+})

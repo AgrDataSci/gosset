@@ -1,6 +1,44 @@
 gosset (development version)
 =========================
 
+### BUG FIXES
+
+These fixes come from issue #48, found while porting gosset to Python 
+(pygosset). All but the first change results.
+
+* DESCRIPTION parses again. `Authors@R` missed a closing parenthesis, so 
+  the package did not install from GitHub.
+* `crossvalidation()` pairs each observed ranking with the prediction of 
+  its own participant when computing Kendall's tau. With 
+  `rank_tricot(..., additional.rank)` the rankings of a participant sit 
+  together, while the predictions were stacked as four blocks of all 
+  participants, so most rows compared one participant's rankings with 
+  another's prediction. With the beans data (folds by season) tau per fold 
+  changes from 0.072, 0.093, 0.188, -0.071 and 0.103 to 0.085, 0.103, 
+  0.167, -0.030 and 0.088.
+* `AIC()` and `deviance()` of a gnm model on `newdata` no longer refit the 
+  model on `newdata`. The misspelled `contrain` and `contrainTo` were 
+  ignored by gnm. Both now evaluate the training fit on `newdata` through 
+  `predict()` and the model family, and AIC is penalised by the parameters 
+  of the training fit. Held-out AIC, deviance and pseudo R-squared from 
+  `crossvalidation()` for gnm models change.
+* `pseudoR2()` of a Plackett-Luce tree on `newdata` takes the null 
+  log-likelihood of the rankings in `newdata`. It took the null 
+  log-likelihood of the training data from the root node, so held-out 
+  McFadden, MaxLik and Cragg-Uhler compared two different samples.
+* `btpermute()` indexes items by the factor levels of the players. It 
+  used `unique()` of the first player, which missed items that never play 
+  first and followed the order of first appearance, so most contests got 
+  the wrong item and those with the missing item were dropped. In 
+  `kenyachoice` item J never plays first and 208 of 936 contests were 
+  dropped. Selected variables can change.
+* `btpermute()` returns the Bradley-Terry model without covariates when no 
+  real variable is selected. It stopped with a parsing error, and 
+  `x[-which(...)]` returned no variable when none was permuted.
+* `regret(tree, bootstrap = FALSE)` runs. It dropped the covariance matrix 
+  and then asked qvcalc for quasi-variances, which need it. Only the 
+  point estimates are used now.
+
 ### INTERNAL
 
 * Sam Dumble (Stats4SD) is credited as contributor. He wrote the original

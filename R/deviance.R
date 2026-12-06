@@ -241,10 +241,10 @@ AIC.gnm = function(object, newdata = NULL, ...) {
     return(NextMethod(object, ...))
   }
   
-  result = .refit_glm(object = object, newdata = newdata)
+  ll = .loglik_newdata(object = object, newdata = newdata)
   
-  # get the AIC
-  stats::AIC(result)
+  # penalise by the parameters estimated on the training data
+  -2 * as.numeric(ll) + 2 * attr(ll, "df")
   
 }
 
@@ -258,39 +258,61 @@ deviance.gnm = function(object, newdata = NULL, ...) {
     return(NextMethod(object, ...))
   }
   
-  result = .refit_glm(object = object, newdata = newdata)
+  ll = .loglik_newdata(object = object, newdata = newdata)
   
-  # take the AIC
-  aic = stats::AIC(result)
-  
-  # and the degree of freedom
-  df = attr(stats::logLik(result), "df")
-  
-  # remove the degrees of freedom in AIC 
-  # and return the deviance
-  d = aic - (2 * df)
-  
-  d
+  # AIC without the penalty, as for the other models in crossvalidation()
+  -2 * as.numeric(ll)
   
 }
 
-# add function refit 
-.refit_glm = function(object, newdata = NULL) {
+# Log-likelihood of new data under a fitted gnm model
+# 
+# The model is not refitted. The fitted coefficients predict the mean of 
+# each new observation and the family of the model gives the 
+# log-likelihood, with the same convention as logLik.gnm(). 
+# The attribute "df" holds the degrees of freedom of the fitted model.
+# @noRd
+.loglik_newdata = function(object, newdata) {
   
-  # get the full call with all arguments 
-  args = as.list(object$call)[-1]
+  fam = stats::family(object)
   
-  # replace data by newdata
-  args[["data"]] = newdata
+  # response of the new data, dropping incomplete rows as the model does
+  mf = stats::model.frame(stats::formula(object), data = newdata)
+  y = stats::model.response(mf)
+  newdata = newdata[row.names(mf), , drop = FALSE]
   
-  # add the formula
-  args[["formula"]] = stats::formula(object)
+  mu = as.vector(stats::predict(object, newdata = newdata, type = "response"))
   
-  # add extra arguments constrain and constrainTo
-  args = c(args,
-           contrain = "*",
-           contrainTo = stats::coef(object))
+  n = rep(1, length(mu))
+  wt = rep(1, length(mu))
   
-  # make the call to gnm using the arguments defined above
-  m = do.call("gnm", args)
+  # binomial responses given as a two-column matrix of successes and failures
+  if (is.matrix(y)) {
+    n = rowSums(y)
+    y = ifelse(n > 0, y[, 1] / n, 0)
+    wt = n
+  }
+  
+  if (is.factor(y)) {
+    y = as.numeric(y != levels(y)[1L])
+  }
+  
+  y = as.vector(y)
+  
+  dev = sum(fam$dev.resids(y, mu, wt))
+  
+  aic = fam$aic(y, n, mu, wt, dev)
+  
+  # degrees of freedom of the fitted model, which include the dispersion 
+  # parameter for families that estimate it
+  df = attr(stats::logLik(object), "df")
+  
+  # logLik.gnm() is (df - rank) - aic / 2, where df - rank is 1 for 
+  # families with a dispersion parameter and 0 otherwise
+  ll = (df - object$rank) - aic / 2
+  
+  attr(ll, "df") = df
+  
+  ll
+  
 }

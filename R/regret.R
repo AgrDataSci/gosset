@@ -262,14 +262,14 @@ regret.pltree = function(object, bootstrap = TRUE, normalize = TRUE, ...) {
   }
   
   if (isFALSE(bootstrap)) {
-    # get worth from models using qvcalc
+    # only the point estimates are needed, so no covariance matrix
+    # and no quasi-variances. qvcalc needs the covariance matrix and
+    # stopped when it was dropped
     coeffs = lapply(coeffs, function(X) {
-      pars = psychotools::itempar(X, vcov = FALSE, alias = TRUE)
-      pars = qvcalc::qvcalc.itempar(pars)
-      pars = pars[[2]]
-      pars = as.data.frame(as.matrix(pars))
-      pars$items = rownames(pars)
-      pars
+      pars = psychotools::itempar(X, log = FALSE, vcov = FALSE, alias = TRUE)
+      data.frame(estimate = as.vector(pars),
+                 items = names(pars),
+                 row.names = names(pars))
     })
     
     # get names of items
