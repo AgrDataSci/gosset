@@ -125,3 +125,37 @@ test_that("held-out pseudo R-squared of a tree uses the null log-likelihood of n
                                 partykit::node_party(m)$info$object$null.loglik)))
   expect_equal(round(p$logLikNull, 2), -685.20)
 })
+
+test_that("held-out GLMs keep the dispersion of the training fit (issue #50)", {
+  skip_if_not_installed("gnm")
+  suppressPackageStartupMessages(library(gnm))
+  d = airquality[stats::complete.cases(airquality), ]
+  idx = rep(1:3, length.out = nrow(d))
+  train = d[idx != 1, ]
+  test = d[idx == 1, ]
+  
+  # gaussian, with the maximum likelihood dispersion of logLik.gnm()
+  g = gnm(Temp ~ Wind, family = gaussian(), data = train)
+  s2 = g$deviance / nrow(train)
+  mu = stats::predict(g, newdata = test, type = "response")
+  ll = sum(stats::dnorm(test$Temp, mu, sqrt(s2), log = TRUE))
+  expect_equal(deviance(g, newdata = test), -2 * ll)
+  expect_equal(AIC(g, newdata = test), -2 * ll + 2 * 3)
+  
+  # Gamma
+  g = gnm(Temp ~ Wind, family = Gamma(link = "log"), data = train)
+  disp = g$deviance / nrow(train)
+  mu = stats::predict(g, newdata = test, type = "response")
+  ll = sum(stats::dgamma(test$Temp, 1 / disp, scale = mu * disp, log = TRUE))
+  expect_equal(deviance(g, newdata = test), -2 * ll)
+  expect_equal(AIC(g, newdata = train), stats::AIC(g))
+  
+  # inverse gaussian, checked against its density
+  g = gnm(Temp ~ Wind, family = inverse.gaussian(link = "log"), data = train)
+  disp = g$deviance / nrow(train)
+  mu = stats::predict(g, newdata = test, type = "response")
+  y = test$Temp
+  ll = sum(-0.5 * log(2 * pi * disp * y^3) - (y - mu)^2 / (2 * disp * y * mu^2))
+  expect_equal(deviance(g, newdata = test), -2 * ll)
+  expect_equal(AIC(g, newdata = train), stats::AIC(g))
+})

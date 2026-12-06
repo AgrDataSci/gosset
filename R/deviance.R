@@ -269,7 +269,10 @@ deviance.gnm = function(object, newdata = NULL, ...) {
 # 
 # The model is not refitted. The fitted coefficients predict the mean of 
 # each new observation and the family of the model gives the 
-# log-likelihood, with the same convention as logLik.gnm(). 
+# log-likelihood, with the same convention as logLik.gnm(). For families 
+# with a dispersion parameter (gaussian, Gamma, inverse gaussian) the 
+# dispersion of the training fit is kept, as logLik.gnm() estimates it, so 
+# the result is a held-out predictive log-likelihood.
 # The attribute "df" holds the degrees of freedom of the fitted model.
 # @noRd
 .loglik_newdata = function(object, newdata) {
@@ -301,15 +304,42 @@ deviance.gnm = function(object, newdata = NULL, ...) {
   
   dev = sum(fam$dev.resids(y, mu, wt))
   
-  aic = fam$aic(y, n, mu, wt, dev)
-  
   # degrees of freedom of the fitted model, which include the dispersion 
   # parameter for families that estimate it
   df = attr(stats::logLik(object), "df")
   
-  # logLik.gnm() is (df - rank) - aic / 2, where df - rank is 1 for 
-  # families with a dispersion parameter and 0 otherwise
-  ll = (df - object$rank) - aic / 2
+  # dispersion of the training fit, as the family's aic() estimates it in 
+  # logLik.gnm()
+  pw = object$prior.weights
+  
+  if (fam$family == "gaussian") {
+    
+    disp = object$deviance / sum(pw > 0)
+    
+    ll = sum(stats::dnorm(y, mu, sqrt(disp / wt), log = TRUE))
+    
+  } else if (fam$family == "Gamma") {
+    
+    disp = object$deviance / sum(pw)
+    
+    ll = sum(stats::dgamma(y, 1 / disp, scale = mu * disp, log = TRUE) * wt)
+    
+  } else if (fam$family == "inverse.gaussian") {
+    
+    disp = object$deviance / sum(pw)
+    
+    ll = -0.5 * (sum(wt) * log(disp * 2 * pi) + dev / disp + 
+                   3 * sum(log(y) * wt))
+    
+  } else {
+    
+    aic = fam$aic(y, n, mu, wt, dev)
+    
+    # logLik.gnm() is (df - rank) - aic / 2, where df - rank is 1 for 
+    # families with a dispersion parameter and 0 otherwise
+    ll = (df - object$rank) - aic / 2
+    
+  }
   
   attr(ll, "df") = df
   

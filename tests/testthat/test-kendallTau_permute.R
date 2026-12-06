@@ -32,3 +32,14 @@ test_that("kendallTau_permute checks its input", {
   expect_error(kendallTau_permute(1:10, 1:9, rep(c("A", "B"), 5)),
                "same length")
 })
+
+test_that("kendallTau_permute counts permutations tied with the observed difference (issue #50)", {
+  set.seed(42)
+  x = round(rnorm(60), 6)
+  y = round(rnorm(60), 6)
+  split = rep(c("Group1", "Group2", "Group3"), length.out = 60)
+  set.seed(7)
+  res = kendallTau_permute(x, y, split, n.permutations = 40)
+  expect_equal(res$observed_diff[1], 12 / 95)
+  expect_equal(res$p_value[1], 0.725)
+})

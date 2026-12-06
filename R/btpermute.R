@@ -267,7 +267,7 @@ btpermute <- function(contests = NULL,
       set.seed(seeds[j])
       permRowOrder <- sample(rownames(dat[[2]]), replace = FALSE)
       
-      permutedData <- dat[[2]][permRowOrder, ]
+      permutedData <- dat[[2]][permRowOrder, , drop = FALSE]
       
       names(permutedData) <- permVars
       
