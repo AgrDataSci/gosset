@@ -46,6 +46,7 @@ Example data: `nicabean` (long format bean trial), `breadwheat`, `cassava`, `ken
 - Every fix needs a test in `tests/testthat/` that fails before the fix and passes after it. Run `devtools::test()` and `devtools::check()`, and report what was actually run. Never claim a change works without running it.
 - Keep changes backwards compatible, or record the break in `NEWS.md` with the reason. Changes that alter results (estimates, p-values, counts) always go in `NEWS.md`.
 - ClimMob-analysis (https://github.com/AgrDataSci/ClimMob-analysis) depends on gosset, including the internal functions `build_tree_branches()` and `build_tree_nodes()`. Do not change these without checking that workflow.
+- [pygosset](https://github.com/AgrDataSci/pygosset) mirrors this package in Python and is tested against values from it. When a change alters what an exported function returns or accepts, open an issue in pygosset so the port follows. Changes start in R, never in the port.
 - Work on a branch and open a pull request. Do not merge without review and passing checks.
 
 ## Where to find more
