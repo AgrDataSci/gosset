@@ -48,6 +48,10 @@ Two functions use optional packages. `btpermute()` needs BradleyTerry2, and `com
 install.packages(c("BradleyTerry2", "ggrepel"))
 ```
 
+### Python
+
+[pygosset](https://github.com/AgrDataSci/pygosset) ports gosset to Python, function by function, for people and AI agents that cannot run R. It is tested against values computed with this package and is experimental. It works with [pyPlackettLuce](https://github.com/AgrDataSci/pyPlackettLuce), the port of PlackettLuce. Changes start here, in R, and the port follows.
+
 ## Quick start
 
 This example ranks common bean varieties from a tricot trial in Nicaragua, fits a Plackett-Luce tree with climate covariates and plots it.
